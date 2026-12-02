@@ -96,7 +96,7 @@ dev = [
 requires-dist = [
     { name = "ninja", specifier = ">=1.13.2" },
     { name = "rich-click", specifier = ">=1.9.8" },
-    { name = "typing-extensions", specifier = ">=4.16.0" },
+    { name = "typing-extensions", specifier = ">=4.4.0" },
 ]
 
 [package.metadata.requires-dev]
