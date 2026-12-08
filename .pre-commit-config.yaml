@@ -12,6 +12,12 @@ repos:
             language: python
             types_or: [python, pyi]
             pass_filenames: false
+          - id: pyright
+            name: pyright
+            entry: uv run pyright
+            language: python
+            types_or: [python, pyi]
+            pass_filenames: false
     - repo: https://github.com/pre-commit/mirrors-mypy
       rev: v2.1.0
       hooks:

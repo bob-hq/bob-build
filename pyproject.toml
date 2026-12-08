@@ -24,6 +24,7 @@ dev = [
     "bob-c>=0.2.6",
     "mypy>=2.1.0",
     "pre-commit>=4.6.0",
+    "pyright>=1.1.414",
     "pytest>=9.1.1",
     "pytest-xdist>=3.8.0",
     "ruff>=0.15.18",
