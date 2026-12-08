@@ -6,6 +6,7 @@ import pytest
 
 from bob.api.path import glob
 from bob.api.rule import FileTarget, Rule
+from bob.api.scoped_value import ScopedValue
 from bob.core.context import Context
 
 
@@ -74,3 +75,12 @@ def test_rule_return_all_outputs(context: Context) -> None:
         [FileTarget(Path("build/out"))],
         [FileTarget(Path("build/extra")), FileTarget(Path("build/out.implicit"))],
     )
+
+
+def test_scoped_value_add_list(context: Context) -> None:
+    value = ScopedValue[list[str]](["a"])
+
+    with value.add(["b"]):
+        assert value.get() == ["a", "b"]
+
+    assert value.get() == ["a"]

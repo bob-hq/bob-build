@@ -7,6 +7,7 @@ from bob.api.scope import AttributeScope, Scope
 from bob.api.variable import Variable
 
 T = TypeVar("T")
+Element = TypeVar("Element")
 
 
 class ScopedValue(Generic[T]):
@@ -40,7 +41,7 @@ class ScopedValue(Generic[T]):
     def add(self: "ScopedValue[str]", value: str) -> Scope: ...
 
     @overload
-    def add(self: "ScopedValue[list[T]]", value: list[T]) -> Scope: ...
+    def add(self: "ScopedValue[list[Element]]", value: list[Element]) -> Scope: ...
 
     def add(self, value: Any) -> Scope:
         return self.set(self.get() + value)

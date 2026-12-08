@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+
+## Fixed
+
+- `ScopedValue.add` now type checks for scoped lists, such as `ScopedValue[list[str]].add(["x"])`.
+
+
 ## [0.1.16] - 2026-12-08
 
 https://github.com/bob-hq/bob/compare/v0.1.15...v0.1.16
