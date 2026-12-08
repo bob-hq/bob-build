@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.1.16] - 2026-12-08
+
+https://github.com/bob-hq/bob/compare/v0.1.15...v0.1.16
+
+## Added
+
+- `build` now accepts `return_all_outputs`, which returns both the outputs and the implicit outputs.
+- The `bob` package now uses `pkgutil.extend_path`, so plugins can add modules under `bob`.
+
+## Changed
+
+- Bob now requires `typing-extensions>=4.4.0` rather than `>=4.16.0`.
+
+
 ## [0.1.15] - 2026-11-24
 
 https://github.com/bob-hq/bob/compare/v0.1.14...v0.1.15
