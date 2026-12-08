@@ -27,7 +27,7 @@
 ## Getting Started
 
 ```bash
-uv tool install --upgrade bob-build --with bobstd
+uv tool install --upgrade bob-build --with bob-c
 # Optionally set up shell completions for Bob (currently supported for fish).
 bob completions
 ```

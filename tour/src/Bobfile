@@ -2,12 +2,12 @@
 
 import shlex
 
-import bobstd.c as c
+import bob.c as c
 
 from bob.prelude import *
 
 # When you use other packages you should verify their version as well
-bob_required_package_version("bobstd", "0.2.0")
+bob_required_package_version("bob-c", "0.2.6")
 
 c.toolchain(ccbin="gcc", arbin="ar")
 
