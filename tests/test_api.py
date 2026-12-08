@@ -63,3 +63,14 @@ def test_rule_accepts_tuples_and_mappings(context: Context) -> None:
         inputs=("a.txt",),
         variables=MappingProxyType({"extra": ("b.txt",)}),
     ) == FileTarget(Path("build/out"))
+
+
+def test_rule_return_all_outputs(context: Context) -> None:
+    rule: Rule[FileTarget] = Rule(
+        "touch $out $out.implicit extra", implicit_outputs=["$out.implicit"]
+    )
+
+    assert rule.build("out", implicit_outputs=["extra"], return_all_outputs=True) == (
+        [FileTarget(Path("build/out"))],
+        [FileTarget(Path("build/extra")), FileTarget(Path("build/out.implicit"))],
+    )

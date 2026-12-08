@@ -337,6 +337,7 @@ class Rule(Generic[OutputType]):
     def __getitem__(self, name: str) -> Variable:
         return Variable(name, self)
 
+    @overload
     def build(
         self,
         *outputs: str | Path,
@@ -347,7 +348,49 @@ class Rule(Generic[OutputType]):
         pool: str | None = None,
         dyndep: str | None = None,
         variables: Mapping[str, RuleInput.Multiple] | None = None,
-    ) -> OutputType:
+        return_all_outputs: Literal[False] = False,
+    ) -> OutputType: ...
+
+    @overload
+    def build(
+        self,
+        *outputs: str | Path,
+        inputs: Sequence[RuleInput.Type] | None = None,
+        implicit: Sequence[RuleInput.Type] | None = None,
+        order_only: Sequence[RuleInput.Type] | None = None,
+        implicit_outputs: Sequence[str | Path] | None = None,
+        pool: str | None = None,
+        dyndep: str | None = None,
+        variables: Mapping[str, RuleInput.Multiple] | None = None,
+        return_all_outputs: Literal[True],
+    ) -> tuple[list[FileTarget], list[FileTarget]]: ...
+
+    @overload
+    def build(
+        self,
+        *outputs: str | Path,
+        inputs: Sequence[RuleInput.Type] | None = None,
+        implicit: Sequence[RuleInput.Type] | None = None,
+        order_only: Sequence[RuleInput.Type] | None = None,
+        implicit_outputs: Sequence[str | Path] | None = None,
+        pool: str | None = None,
+        dyndep: str | None = None,
+        variables: Mapping[str, RuleInput.Multiple] | None = None,
+        return_all_outputs: bool,
+    ) -> OutputType | tuple[list[FileTarget], list[FileTarget]]: ...
+
+    def build(
+        self,
+        *outputs: str | Path,
+        inputs: Sequence[RuleInput.Type] | None = None,
+        implicit: Sequence[RuleInput.Type] | None = None,
+        order_only: Sequence[RuleInput.Type] | None = None,
+        implicit_outputs: Sequence[str | Path] | None = None,
+        pool: str | None = None,
+        dyndep: str | None = None,
+        variables: Mapping[str, RuleInput.Multiple] | None = None,
+        return_all_outputs: bool = False,
+    ) -> OutputType | tuple[list[FileTarget], list[FileTarget]]:
         _reject_strings(
             inputs=inputs,
             implicit=implicit,
@@ -529,6 +572,12 @@ class Rule(Generic[OutputType]):
                     implicit=resolved_implicit,
                     order_only=resolved_order_only,
                     implicit_outputs=str_resolved_implicit_outputs,
+                )
+
+            if return_all_outputs:
+                return (
+                    [FileTarget(output) for output in resolved_outputs],
+                    [FileTarget(output) for output in resolved_implicit_outputs],
                 )
 
             if self.single_output:

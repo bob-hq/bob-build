@@ -2,7 +2,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Generic, Literal, TypeVar, overload
 
-from bob.api.rule import OutputType, Rule, RuleInput
+from bob.api.rule import FileTarget, OutputType, Rule, RuleInput
 from bob.api.scope import AttributeScope, Scope
 from bob.api.variable import Variable
 
@@ -69,6 +69,7 @@ class ScopedRule(ScopedValue[Rule[OutputType]], Generic[OutputType]):
 
         return super().set(value)
 
+    @overload
     def build(
         self,
         *outputs: str | Path,
@@ -79,7 +80,35 @@ class ScopedRule(ScopedValue[Rule[OutputType]], Generic[OutputType]):
         pool: str | None = None,
         dyndep: str | None = None,
         variables: Mapping[str, RuleInput.Multiple] | None = None,
-    ) -> OutputType:
+        return_all_outputs: Literal[False] = False,
+    ) -> OutputType: ...
+
+    @overload
+    def build(
+        self,
+        *outputs: str | Path,
+        inputs: Sequence[RuleInput.Type] | None = None,
+        implicit: Sequence[RuleInput.Type] | None = None,
+        order_only: Sequence[RuleInput.Type] | None = None,
+        implicit_outputs: Sequence[str | Path] | None = None,
+        pool: str | None = None,
+        dyndep: str | None = None,
+        variables: Mapping[str, RuleInput.Multiple] | None = None,
+        return_all_outputs: Literal[True],
+    ) -> tuple[list[FileTarget], list[FileTarget]]: ...
+
+    def build(
+        self,
+        *outputs: str | Path,
+        inputs: Sequence[RuleInput.Type] | None = None,
+        implicit: Sequence[RuleInput.Type] | None = None,
+        order_only: Sequence[RuleInput.Type] | None = None,
+        implicit_outputs: Sequence[str | Path] | None = None,
+        pool: str | None = None,
+        dyndep: str | None = None,
+        variables: Mapping[str, RuleInput.Multiple] | None = None,
+        return_all_outputs: bool = False,
+    ) -> OutputType | tuple[list[FileTarget], list[FileTarget]]:
         assert self.value is not None
 
         variables = {
@@ -100,6 +129,7 @@ class ScopedRule(ScopedValue[Rule[OutputType]], Generic[OutputType]):
             pool=pool,
             dyndep=dyndep,
             variables=variables,
+            return_all_outputs=return_all_outputs,
         )
 
     def __getitem__(self, name: str) -> Variable:
