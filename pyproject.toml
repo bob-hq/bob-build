@@ -17,7 +17,7 @@ dependencies = [
 Repository = "https://github.com/bob-hq/bob"
 
 [project.scripts]
-bob = "bob:main"
+bob = "bob.cli:cli"
 
 [dependency-groups]
 dev = [
@@ -39,6 +39,8 @@ build-backend = "uv_build"
 [tool.mypy]
 strict = true
 packages = ["bob", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
 
 [[tool.mypy.overrides]]
 module = "bob.external.*"
@@ -72,3 +74,4 @@ exclude = ["src/bob/external/**"]
 
 [tool.uv.build-backend]
 module-name = "bob"
+namespace = true

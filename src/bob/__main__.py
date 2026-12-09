@@ -1,3 +1,3 @@
-from bob import main
+from bob.cli import cli
 
-main()
+cli()
