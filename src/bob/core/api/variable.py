@@ -1,10 +1,10 @@
 from typing import TYPE_CHECKING, Any
 
-from bob.api.scope import DictionaryScope, Scope, ScopeStack
+from bob.core.api.scope import DictionaryScope, Scope, ScopeStack
 
 if TYPE_CHECKING:
-    from bob.api.rule import Rule, RuleInput
-    from bob.api.scoped_value import ScopedRule
+    from bob.core.api.rule import Rule, RuleInput
+    from bob.core.api.scoped_value import ScopedRule
 
 NINJA_PROVIDED_VARIABLES = {"in", "out"}
 NINJA_SPECIAL_VARIABLES = {

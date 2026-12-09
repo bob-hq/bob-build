@@ -4,9 +4,9 @@ from types import MappingProxyType
 
 import pytest
 
-from bob.api.path import glob
-from bob.api.rule import FileTarget, Rule
-from bob.api.scoped_value import ScopedValue
+from bob.core.api.path import glob
+from bob.core.api.rule import FileTarget, Rule
+from bob.core.api.scoped_value import ScopedValue
 from bob.core.context import Context
 
 

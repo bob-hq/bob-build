@@ -5,7 +5,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
-from bob.external import jobserver_pool
+from bob.core.external import jobserver_pool
 
 
 def _restore_makeflags(original: str | None) -> None:

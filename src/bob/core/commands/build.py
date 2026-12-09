@@ -7,12 +7,12 @@ from pathlib import Path
 
 from ninja import BIN_DIR as NINJA_BIN_DIR
 
-from bob.commands.clean import clean
-from bob.commands.compdb import compdb
-from bob.commands.configure import configure
-from bob.constants import get_build_ninja_path
-from bob.jobserver import jobserver
-from bob.pretty import pretty_run_ninja
+from bob.core.commands.clean import clean
+from bob.core.commands.compdb import compdb
+from bob.core.commands.configure import configure
+from bob.core.constants import get_build_ninja_path
+from bob.core.jobserver import jobserver
+from bob.core.pretty import pretty_run_ninja
 
 
 def run_ninja(

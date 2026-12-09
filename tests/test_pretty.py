@@ -1,6 +1,6 @@
 import pytest
 
-from bob.pretty import truncate_middle
+from bob.core.pretty import truncate_middle
 
 
 @pytest.mark.parametrize(

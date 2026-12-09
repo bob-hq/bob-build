@@ -7,13 +7,17 @@ from typing import cast
 import rich_click as click
 from ninja import BIN_DIR as NINJA_BIN_DIR
 
-from bob.constants import (
+from bob.core.constants import (
     BOB_BUILDDIR_SUBDIRECTORY,
     DEFAULT_BUILDDIR,
     get_build_ninja_path,
     get_used_configs_path,
 )
-from bob.utilities.click import SeparateUnprocessedArgumentsCommand, argument, option
+from bob.core.utilities.click import (
+    SeparateUnprocessedArgumentsCommand,
+    argument,
+    option,
+)
 
 
 def complete_targets(
@@ -65,7 +69,7 @@ def complete_configs(
 @click.group
 def cli() -> None:
     """The ergonomic Ninja-based build system."""
-    from bob.log import setup
+    from bob.core.log import setup
 
     setup()
 
@@ -117,7 +121,7 @@ def configure(
 ) -> None:
     """Generate the Ninja file to build the project."""
 
-    from bob.commands.configure import configure
+    from bob.core.commands.configure import configure
 
     configure(
         builddir=builddir,
@@ -215,7 +219,7 @@ def build(
 ) -> None:
     """Build the given Bob project."""
 
-    from bob.commands.build import build
+    from bob.core.commands.build import build
 
     build(
         builddir=builddir,
@@ -251,7 +255,7 @@ def build(
 def clean(builddir: Path, force: bool) -> None:
     """Clean all built files."""
 
-    from bob.commands.clean import clean
+    from bob.core.commands.clean import clean
 
     clean(builddir=builddir, force=force)
 
@@ -303,7 +307,7 @@ def compdb(
 ) -> None:
     """Create a compilation database for the project."""
 
-    from bob.commands.compdb import compdb
+    from bob.core.commands.compdb import compdb
 
     compdb(
         builddir=builddir,
@@ -325,6 +329,6 @@ def compdb(
 def completions(shell: str) -> None:
     """Install shell completions for Bob."""
 
-    from bob.commands.completions import completions
+    from bob.core.commands.completions import completions
 
     completions(shell=shell)

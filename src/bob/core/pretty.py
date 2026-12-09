@@ -18,8 +18,8 @@ from rich.progress import (
 )
 from rich.text import Text
 
-from bob.constants import BOB_BUILDDIR_SUBDIRECTORY
-from bob.log import console
+from bob.core.constants import BOB_BUILDDIR_SUBDIRECTORY
+from bob.core.log import console
 
 PRETTY_SEPARATOR = " BOB_NINJA_SEPARATOR "
 DESCRIPTION_WIDTH = 10

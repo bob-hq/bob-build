@@ -7,12 +7,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Generic, Literal, TypeAlias, TypeVar, cast, overload
 
-from bob.api.scope import ScopeStack
-from bob.api.variable import NINJA_PROVIDED_VARIABLES, Variable
-from bob.constants import BOB_BUILDDIR_SUBDIRECTORY
+from bob.core.api.scope import ScopeStack
+from bob.core.api.variable import NINJA_PROVIDED_VARIABLES, Variable
+from bob.core.constants import BOB_BUILDDIR_SUBDIRECTORY
 from bob.core.context import Context
-from bob.external.ninja_syntax import escape as ninja_escape
-from bob.utilities.fills import Template
+from bob.core.external.ninja_syntax import escape as ninja_escape
+from bob.core.utilities.fills import Template
 
 
 @dataclass(frozen=True)
@@ -248,7 +248,7 @@ class Rule(Generic[OutputType]):
         rspfile: str | None = None,
         rspfile_content: str | None = None,
     ):
-        from bob.api.scoped_value import ScopedValue
+        from bob.core.api.scoped_value import ScopedValue
 
         _reject_strings(
             implicit=implicit, order_only=order_only, implicit_outputs=implicit_outputs

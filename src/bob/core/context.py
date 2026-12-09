@@ -7,17 +7,17 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 from typing_extensions import Self
 
-from bob.constants import (
+from bob.core.constants import (
     BOB_BUILDDIR_SUBDIRECTORY,
     get_build_ninja_path,
     get_compdb_ninja_path,
     get_configs_path,
     get_used_configs_path,
 )
-from bob.external.ninja_syntax import Writer
+from bob.core.external.ninja_syntax import Writer
 
 if TYPE_CHECKING:
-    from bob.api.scope import Scope
+    from bob.core.api.scope import Scope
 
 
 class Context:
@@ -30,7 +30,7 @@ class Context:
         configs: dict[str, str],
         allow_build_outside_builddir: bool,
     ):
-        from bob.api.rule import FileTarget, PhonyTarget, RuleInput
+        from bob.core.api.rule import FileTarget, PhonyTarget, RuleInput
 
         self.builddir = builddir
         self.bobfile = bobfile
@@ -73,7 +73,7 @@ class Context:
 
         Context._current = self
 
-        from bob.api.rule import phony
+        from bob.core.api.rule import phony
 
         self.always = phony(str(self.builddir / BOB_BUILDDIR_SUBDIRECTORY / "always"))
 
@@ -87,7 +87,7 @@ class Context:
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None:
-        from bob.api.rule import Rule, RuleInput
+        from bob.core.api.rule import Rule, RuleInput
 
         self.current_src_subdir = Path(".")
 

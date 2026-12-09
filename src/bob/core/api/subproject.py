@@ -4,8 +4,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from bob.api.scope import AttributeScope
-from bob.constants import BOB_BUILDDIR_SUBDIRECTORY
+from bob.core.api.scope import AttributeScope
+from bob.core.constants import BOB_BUILDDIR_SUBDIRECTORY
 from bob.core.context import Context
 
 

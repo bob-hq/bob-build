@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+
+## Changed
+
+- Everything except `bob.prelude` moved under `bob.core`, such as `bob.api` to `bob.core.api` and `bob.commands` to `bob.core.commands`.
+
+
 ## [0.1.18] - 2026-12-09
 
 https://github.com/bob-hq/bob/compare/v0.1.17...v0.1.18

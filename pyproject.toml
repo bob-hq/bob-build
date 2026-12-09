@@ -17,7 +17,7 @@ dependencies = [
 Repository = "https://github.com/bob-hq/bob"
 
 [project.scripts]
-bob = "bob.cli:cli"
+bob = "bob.core.cli:cli"
 
 [dependency-groups]
 dev = [
@@ -43,7 +43,7 @@ mypy_path = "src"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = "bob.external.*"
+module = "bob.core.external.*"
 ignore_errors = true
 
 [tool.pyright]
@@ -51,7 +51,7 @@ typeCheckingMode = "strict"
 venv = ".venv"
 venvPath = "."
 pythonVersion = "3.10"
-exclude = ["src/bob/external/**"]
+exclude = ["src/bob/core/external/**"]
 reportMissingModuleSource = false
 
 [[tool.pyright.executionEnvironments]]
@@ -62,7 +62,7 @@ extraPaths = [".", "src"]
 root = "."
 
 [tool.ruff]
-extend-exclude = ["src/bob/external/**"]
+extend-exclude = ["src/bob/core/external/**"]
 force-exclude = true
 
 [tool.ruff.lint]
@@ -70,7 +70,7 @@ ignore = ["F403", "F405"]
 extend-select = ["I"]
 
 [tool.ty.src]
-exclude = ["src/bob/external/**"]
+exclude = ["src/bob/core/external/**"]
 
 [tool.uv.build-backend]
 module-name = "bob"

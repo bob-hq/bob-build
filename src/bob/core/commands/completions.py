@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from bob.log import console
+from bob.core.log import console
 
 
 def completions(shell: str) -> None:

@@ -3,8 +3,8 @@ from textwrap import dedent
 
 import pytest
 
-from bob.commands.configure import configure
-from bob.constants import get_build_ninja_path
+from bob.core.commands.configure import configure
+from bob.core.constants import get_build_ninja_path
 from tests.utilities import ROOT, assert_modification_time_does_not_change
 
 CASES_PATH = ROOT / "tests" / "cases"

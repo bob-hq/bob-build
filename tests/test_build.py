@@ -3,8 +3,8 @@ from textwrap import dedent
 
 import pytest
 
-from bob.commands.build import build
-from bob.constants import get_build_ninja_path
+from bob.core.commands.build import build
+from bob.core.constants import get_build_ninja_path
 from tests.utilities import (
     assert_modification_time_does_not_change,
     assert_modification_time_increases,

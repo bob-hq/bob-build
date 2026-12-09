@@ -2,8 +2,8 @@ import os
 from pathlib import Path
 from typing import Literal, overload
 
-from bob.api.rule import RuleInput
-from bob.api.scope import AttributeScope, Scope
+from bob.core.api.rule import RuleInput
+from bob.core.api.scope import AttributeScope, Scope
 from bob.core.context import Context
 
 

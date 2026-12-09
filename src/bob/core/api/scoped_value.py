@@ -2,9 +2,9 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Generic, Literal, TypeVar, overload
 
-from bob.api.rule import FileTarget, OutputType, Rule, RuleInput
-from bob.api.scope import AttributeScope, Scope
-from bob.api.variable import Variable
+from bob.core.api.rule import FileTarget, OutputType, Rule, RuleInput
+from bob.core.api.scope import AttributeScope, Scope
+from bob.core.api.variable import Variable
 
 T = TypeVar("T")
 Element = TypeVar("Element")

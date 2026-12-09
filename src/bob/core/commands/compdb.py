@@ -5,8 +5,8 @@ from pathlib import Path
 
 from ninja import BIN_DIR as NINJA_BIN_DIR
 
-from bob.commands.configure import configure
-from bob.constants import COMPDB_PATH, get_compdb_ninja_path
+from bob.core.commands.configure import configure
+from bob.core.constants import COMPDB_PATH, get_compdb_ninja_path
 
 
 def compdb(
