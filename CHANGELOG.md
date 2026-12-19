@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.1.20] - 2026-12-19
+
+https://github.com/bob-hq/bob/compare/v0.1.19...v0.1.20
+
+## Added
+
+- `shell` now accepts `pool`, which runs the command in that Ninja pool when rebuilding.
+
+## Changed
+
+- `shell` no longer captures the command's stderr, so it shows up while configuring.
+
+
 ## [0.1.19] - 2026-12-09
 
 https://github.com/bob-hq/bob/compare/v0.1.18...v0.1.19
