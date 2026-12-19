@@ -1,7 +1,6 @@
 import os
 import shlex
 import subprocess
-import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -636,19 +635,31 @@ def shell_output_rule(
 
 @overload
 def shell(
-    command: str, text: Literal[True] = True, check: bool = True, strip: bool = False
+    command: str,
+    text: Literal[True] = True,
+    check: bool = True,
+    strip: bool = False,
+    pool: str | None = None,
 ) -> str: ...
 
 
 @overload
 def shell(
-    command: str, text: Literal[False], check: bool = True, strip: bool = False
+    command: str,
+    text: Literal[False],
+    check: bool = True,
+    strip: bool = False,
+    pool: str | None = None,
 ) -> bytes: ...
 
 
 # TODO: change strip to True by default in 0.2
 def shell(
-    command: str, text: bool = True, check: bool = True, strip: bool = False
+    command: str,
+    text: bool = True,
+    check: bool = True,
+    strip: bool = False,
+    pool: str | None = None,
 ) -> str | bytes:
     context = Context.current()
 
@@ -659,14 +670,14 @@ def shell(
 
     name = BOB_BUILDDIR_SUBDIRECTORY / f"bob-shell-output-{shell_index}"
 
-    generated = shell_output_rule(ninja_escape(command), check=check).build(name)
+    generated = shell_output_rule(ninja_escape(command), pool=pool, check=check).build(
+        name
+    )
 
     context.configure_implicit_dependencies.add(generated)
 
-    p = subprocess.run(command, shell=True, check=False, capture_output=True)
+    p = subprocess.run(command, shell=True, check=False, stdout=subprocess.PIPE)
     if check and p.returncode != 0:
-        sys.stdout.buffer.write(p.stdout)
-        sys.stderr.buffer.write(p.stderr)
         raise ValueError(f'"{command}" exited with return code {p.returncode}')
 
     output = p.stdout
