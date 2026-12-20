@@ -1,6 +1,8 @@
 import runpy
 import shlex
 import sys
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, ClassVar
@@ -29,6 +31,7 @@ class Context:
         bobfile: Path,
         configs: dict[str, str],
         allow_build_outside_builddir: bool,
+        console: Callable[[], AbstractContextManager[None]] = nullcontext,
     ):
         from bob.core.api.rule import FileTarget, PhonyTarget, RuleInput
 
@@ -36,6 +39,7 @@ class Context:
         self.bobfile = bobfile
         self.allow_build_outside_builddir = allow_build_outside_builddir
         self.configs = configs
+        self.console = console
         self.srcdir = Path(".")
         self.used_configs: set[str] = set()
         self.writer: Writer | None = None

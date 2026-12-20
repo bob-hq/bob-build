@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Generic, Literal, TypeAlias, TypeVar, cast, overload
 
+from bob.core.api.general import console
 from bob.core.api.scope import ScopeStack
 from bob.core.api.variable import NINJA_PROVIDED_VARIABLES, Variable
 from bob.core.constants import BOB_BUILDDIR_SUBDIRECTORY
@@ -676,7 +677,8 @@ def shell(
 
     context.configure_implicit_dependencies.add(generated)
 
-    p = subprocess.run(command, shell=True, check=False, stdout=subprocess.PIPE)
+    with console():
+        p = subprocess.run(command, shell=True, check=False, stdout=subprocess.PIPE)
     if check and p.returncode != 0:
         raise ValueError(f'"{command}" exited with return code {p.returncode}')
 

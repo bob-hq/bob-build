@@ -1,6 +1,6 @@
 import json
-from collections.abc import Collection
-from contextlib import nullcontext
+from collections.abc import Callable, Collection
+from contextlib import AbstractContextManager, ExitStack, nullcontext
 from pathlib import Path
 from typing import cast
 
@@ -42,10 +42,17 @@ def configure(
     if lazy and get_build_ninja_path(builddir).exists():
         return
 
-    with (
-        nullcontext() if from_ninja else pretty_configuring(),
-        Context(
-            builddir, bobfile, resolved_configs, allow_build_outside_builddir
-        ) as context,
-    ):
+    with ExitStack() as stack:
+        console: Callable[[], AbstractContextManager[None]] = (
+            nullcontext if from_ninja else stack.enter_context(pretty_configuring())
+        )
+        context = stack.enter_context(
+            Context(
+                builddir,
+                bobfile,
+                resolved_configs,
+                allow_build_outside_builddir,
+                console=console,
+            )
+        )
         context.evaluate(bobfile, restore_configs=False)

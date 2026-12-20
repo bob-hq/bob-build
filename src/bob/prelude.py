@@ -2,6 +2,7 @@ from bob.core.api.general import (
     bob_required_package_version,
     bob_required_version,
     config,
+    console,
 )
 from bob.core.api.path import build_in, builddir, glob, read, rootdir, src_in, srcdir
 from bob.core.api.rule import (
@@ -34,6 +35,7 @@ __all__ = [
     "build_in",
     "builddir",
     "config",
+    "console",
     "export",
     "glob",
     "include",

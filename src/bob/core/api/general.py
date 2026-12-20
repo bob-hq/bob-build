@@ -1,3 +1,4 @@
+from contextlib import AbstractContextManager
 from importlib.metadata import version as importlib_version
 from logging import getLogger
 from typing import Literal, overload
@@ -33,6 +34,11 @@ def config(name: str, required: bool = False, default: str | None = None) -> str
         return default
 
     return context.configs[name]
+
+
+def console() -> AbstractContextManager[None]:
+    """Perform something which needs exclusive access to stdout/stderr."""
+    return Context.current().console()
 
 
 # TODO: remove _version in 0.2

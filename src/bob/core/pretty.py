@@ -2,8 +2,8 @@ import math
 import os
 import subprocess
 import sys
-from collections.abc import Generator
-from contextlib import contextmanager
+from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager, contextmanager
 from typing import IO
 
 from rich.progress import (
@@ -58,7 +58,7 @@ def truncate_middle(text: str, width: int) -> str:
 
 
 @contextmanager
-def pretty_configuring() -> Generator[None]:
+def pretty_configuring() -> Generator[Callable[[], AbstractContextManager[None]]]:
     with Progress(
         SpinnerColumn(),
         TimeElapsedColumn(),
@@ -68,7 +68,16 @@ def pretty_configuring() -> Generator[None]:
         transient=True,
     ) as progress:
         progress.add_task("", total=None)
-        yield
+
+        @contextmanager
+        def paused() -> Generator[None]:
+            progress.stop()
+            try:
+                yield
+            finally:
+                progress.start()
+
+        yield paused
 
 
 def pretty_run_ninja(arguments: list[os.PathLike[str] | str]) -> int:
