@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.1.23] - 2026-12-21
+
+https://github.com/bob-hq/bob/compare/v0.1.22...v0.1.23
+
+## Fixed
+
+- Paths are normalized like Ninja does before being written to `build.ninja`, so the same path spelled differently (e.g. globbing both `a` and `b/../a`) no longer makes Ninja fail with "defined as an output multiple times".
+
+
 ## [0.1.22] - 2026-12-21
 
 https://github.com/bob-hq/bob/compare/v0.1.21...v0.1.22
