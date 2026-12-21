@@ -84,3 +84,15 @@ def test_scoped_value_add_list(context: Context) -> None:
         assert value.get() == ["a", "b"]
 
     assert value.get() == ["a"]
+
+
+def test_rule_substitution_needs_single_input(context: Context) -> None:
+    rule: Rule[FileTarget] = Rule("cat $in > $out", implicit=["$in.d"])
+    with pytest.raises(ValueError, match=r"`\$in` is not available in '\$in.d'"):
+        rule.build("out", inputs=["a", "b"])
+
+
+def test_rule_unknown_substitution(context: Context) -> None:
+    rule: Rule[FileTarget] = Rule("echo $flags > $out")
+    with pytest.raises(ValueError, match=r"`\$HOME` is not available in '\$HOME'"):
+        rule.build("out", variables={"flags": "$HOME"})

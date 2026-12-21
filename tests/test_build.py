@@ -266,7 +266,7 @@ def test_build_input_starting_with_dollar(builddir: Path) -> None:
         dedent("""
             from bob.prelude import *
 
-            Rule("cp $in $out").build("out", inputs=["$HOME"])
+            Rule("cp $in $out").build("out", inputs=["$$HOME"])
         """)
     )
 

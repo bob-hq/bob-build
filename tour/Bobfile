@@ -23,7 +23,7 @@ fun: FileTarget = r.build("fun.txt", inputs=["in.txt"], variables={"something": 
 
 # You can scope variable values with `set` or add to them with `add`.
 # Variables are automatically shell-escaped.
-with r["something"].set(["sheesh"]), Variable("something", r).add(["so $cool"]):
+with r["something"].set(["sheesh"]), Variable("something", r).add(["so $$cool"]):
     # You can pass targets, strings, and paths as a type of `RuleInput`.
     # Strings and paths are resolved relative to the srcdir.
     another = r.build(
