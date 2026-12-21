@@ -45,6 +45,12 @@ shell(
     "find src -name '*.c' -exec clang-format --dry-run --Werror {} +",
 )
 
+# Commands in the console pool get direct access to the terminal, so you can see their output (e.g. progress bars) live.
+shell(
+    "for i in $(seq 20); do sleep 0.05; echo $i; done | uvx -q tqdm --total 20 > /dev/null",
+    pool="console",
+)
+
 
 # You can use configuration variables passed to the CLI.
 # Note that variables never perform "late binding" - this doesn't affect earlier targets!
