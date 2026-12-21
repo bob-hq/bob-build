@@ -22,3 +22,5 @@ build build/bob/build.ninja: configure-bob-3 | $root/tests/cases/rule-input.bob 
   bobbin = $root/.venv/bin/python -m bob
   bobfile = $root/tests/cases/rule-input.bob
   bobbuilddir = build
+build build/bob/default: phony build/bob/always build/bye build/byebye
+default build/bob/default

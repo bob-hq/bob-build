@@ -17,6 +17,7 @@ from bob.core.constants import (
     get_used_configs_path,
 )
 from bob.core.external.ninja_syntax import Writer
+from bob.core.tracked_writer import TrackedWriter
 
 if TYPE_CHECKING:
     from bob.core.api.scope import Scope
@@ -42,7 +43,7 @@ class Context:
         self.console = console
         self.srcdir = Path(".")
         self.used_configs: set[str] = set()
-        self.writer: Writer | None = None
+        self.writer: TrackedWriter | None = None
         self.compdb_writer: Writer | None = None
         self.configure_implicit_dependencies: set[RuleInput.Type] = set()
         self.configure_phony_implicit_dependencies: set[RuleInput.Type] = {
@@ -63,7 +64,7 @@ class Context:
 
         (self.builddir / BOB_BUILDDIR_SUBDIRECTORY).mkdir(parents=True, exist_ok=True)
 
-        self.writer = Writer(
+        self.writer = TrackedWriter(
             get_build_ninja_path(self.builddir).open("w"),
             width=999999,
         )
@@ -108,7 +109,7 @@ class Context:
             "phony",
         )
 
-        Rule(
+        configure = Rule(
             "FORCE_COLOR=1 $bobbin configure --from-ninja --use-current-configs -f $bobfile -B $bobbuilddir"
             + (
                 " --allow-build-outside-builddir"
@@ -134,6 +135,11 @@ class Context:
                 "bobbuilddir": shlex.quote(str(self.builddir)),
             },
         )
+
+        default = str(self.builddir / BOB_BUILDDIR_SUBDIRECTORY / "default")
+        roots = self.writer.roots() - {str(configure.path)}
+        self.writer.build(default, "phony", sorted(roots))
+        self.writer.default(default)
 
         get_used_configs_path(self.builddir).write_text(
             "\n".join(sorted(self.used_configs))

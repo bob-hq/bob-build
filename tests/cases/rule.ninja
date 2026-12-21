@@ -24,3 +24,5 @@ build build/bob/build.ninja: configure-bob-3 | $root/tests/cases/rule.bob build/
   bobbin = $root/.venv/bin/python -m bob
   bobfile = $root/tests/cases/rule.bob
   bobbuilddir = build
+build build/bob/default: phony build/bob/always build/out-1 build/out-1.implicit build/out-2 build/out-2.implicit build/rspfile-out
+default build/bob/default

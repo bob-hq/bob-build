@@ -22,3 +22,5 @@ build build/bob/build.ninja: configure-bob-2 | $root/tests/cases/paths.bob build
   bobbin = $root/.venv/bin/python -m bob
   bobfile = $root/tests/cases/paths.bob
   bobbuilddir = build
+build build/bob/default: phony build/another/in-another build/bob/always build/resolve-src build/resolve-src-outside build/somewhere/another-in-somewhere build/somewhere/deeper/in-deeper build/somewhere/implicit-output-in-somewhere build/somewhere/in-somewhere
+default build/bob/default

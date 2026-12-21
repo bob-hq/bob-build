@@ -24,3 +24,5 @@ build build/bob/build.ninja: configure-bob-3 | $root/tests/cases/basic.bob build
   bobbin = $root/.venv/bin/python -m bob
   bobfile = $root/tests/cases/basic.bob
   bobbuilddir = build
+build build/bob/default: phony build/magic hola
+default build/bob/default

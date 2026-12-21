@@ -32,3 +32,5 @@ build build/bob/build.ninja: configure-bob-4 | $root/tests/cases/subprojects.bob
   bobbin = $root/.venv/bin/python -m bob
   bobfile = $root/tests/cases/subprojects.bob
   bobbuilddir = build
+build build/bob/default: phony build/bob/always build/should-have-fun-more build/subbob-0-built build/subbob-1-built build/use-include-global
+default build/bob/default

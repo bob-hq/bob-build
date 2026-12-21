@@ -146,6 +146,26 @@ def test_build_shell(unique_tmp_path: Path, bobfile: Path, builddir: Path) -> No
         assert built_magic_path.read_text() == "modified magic\n"
 
 
+def test_build_runs_shell_once(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            shell("echo run >> runs")
+    """)
+    )
+
+    runs_path = unique_tmp_path / "runs"
+
+    build(builddir, bobfile)
+    runs_before = runs_path.read_text().count("run")
+
+    build(builddir, bobfile)
+    assert runs_path.read_text().count("run") == runs_before + 1
+
+
 def test_build_glob_doesnt_break_after_deleted_folders(
     unique_tmp_path: Path, bobfile: Path, builddir: Path
 ) -> None:

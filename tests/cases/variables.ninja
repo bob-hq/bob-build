@@ -36,3 +36,5 @@ build build/bob/build.ninja: configure-bob-3 | $root/tests/cases/variables.bob b
   bobbin = $root/.venv/bin/python -m bob
   bobfile = $root/tests/cases/variables.bob
   bobbuilddir = build
+build build/bob/default: phony build/add-to-list build/bob/always build/bye build/bye-again build/bye-another build/escape build/hi-again build/list funny
+default build/bob/default

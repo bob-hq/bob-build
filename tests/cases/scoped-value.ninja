@@ -23,3 +23,5 @@ build build/bob/build.ninja: configure-bob-3 | $root/tests/cases/scoped-value.bo
   bobbin = $root/.venv/bin/python -m bob
   bobfile = $root/tests/cases/scoped-value.bob
   bobbuilddir = build
+build build/bob/default: phony build/bob/always build/hi build/hi$ hi
+default build/bob/default

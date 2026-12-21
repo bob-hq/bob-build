@@ -18,3 +18,5 @@ build build/bob/build.ninja: configure-bob-2 | $root/tests/cases/description.bob
   bobbin = $root/.venv/bin/python -m bob
   bobfile = $root/tests/cases/description.bob
   bobbuilddir = build
+build build/bob/default: phony build/bob/always build/hi
+default build/bob/default
