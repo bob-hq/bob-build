@@ -1,10 +1,11 @@
+import io
 import math
 import os
 import subprocess
 import sys
 from collections.abc import Callable, Generator
 from contextlib import AbstractContextManager, contextmanager
-from typing import IO
+from typing import cast
 
 from rich.progress import (
     BarColumn,
@@ -21,6 +22,7 @@ from rich.text import Text
 from bob.core.constants import BOB_BUILDDIR_SUBDIRECTORY
 from bob.core.log import console
 
+PRETTY_PREFIX = b"\x02BOB_NINJA_STATUS "
 PRETTY_SEPARATOR = " BOB_NINJA_SEPARATOR "
 DESCRIPTION_WIDTH = 10
 
@@ -38,7 +40,7 @@ PRETTY_COLORS = (
 )
 
 
-NINJA_OUTPUT_NONPARSED_BLACKLIST = {"ninja: Jobserver mode detected"}
+NINJA_OUTPUT_NONPARSED_BLACKLIST = {b"ninja: Jobserver mode detected"}
 NINJA_OUTPUT_PARSED_BLACKLIST = {
     f"/{BOB_BUILDDIR_SUBDIRECTORY}/bob-shell-output-",
 }
@@ -82,14 +84,14 @@ def pretty_configuring() -> Generator[Callable[[], AbstractContextManager[None]]
 
 def pretty_run_ninja(arguments: list[os.PathLike[str] | str]) -> int:
     env = os.environ.copy()
-    env["NINJA_STATUS"] = f"%f,%t{PRETTY_SEPARATOR}"
+    env["NINJA_STATUS"] = f"{PRETTY_PREFIX.decode()}%f,%t{PRETTY_SEPARATOR}"
     env["CLICOLOR_FORCE"] = "1"
 
     p = subprocess.Popen(
         arguments, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env
     )
     assert p.stdout is not None
-    stdout: IO[bytes] = p.stdout
+    stdout = cast("io.BufferedReader[io.FileIO]", p.stdout)
 
     with Progress(
         SpinnerColumn(),
@@ -101,43 +103,83 @@ def pretty_run_ninja(arguments: list[os.PathLike[str] | str]) -> int:
         transient=True,
     ) as progress:
         task_id = progress.add_task("", total=None)
-        while line := stdout.readline():
-            try:
-                decoded = line.decode().removeprefix("\n").removesuffix("\n")
-            except UnicodeDecodeError:
-                sys.stdout.buffer.write(line)
+        line_start = b""
+        while byte := stdout.read(1):
+            line_start += byte
+
+            if line_start in NINJA_OUTPUT_NONPARSED_BLACKLIST:
+                stdout.readline()
+                line_start = b""
                 continue
 
-            if any(b in decoded for b in NINJA_OUTPUT_NONPARSED_BLACKLIST):
+            if line_start == PRETTY_PREFIX:
+                line_start = b""
+                line = stdout.readline()
+                progress.live.start(refresh=True)
+
+                try:
+                    decoded = line.decode().removesuffix("\n")
+                except UnicodeDecodeError:
+                    sys.stdout.buffer.write(line)
+                    continue
+
+                try:
+                    parameters, _, command = decoded.strip().partition(PRETTY_SEPARATOR)
+                    finished_edges, total_edges = [
+                        int(x) for x in parameters.split(",")
+                    ]
+                except ValueError:
+                    console.print(decoded, highlight=False, markup=False)
+                    continue
+
+                progress.update(
+                    task_id,
+                    completed=finished_edges,
+                    total=total_edges,
+                )
+
+                if any(b in decoded for b in NINJA_OUTPUT_PARSED_BLACKLIST):
+                    continue
+
+                description, _, outputs = command.partition(" ")
+
+                color = PRETTY_COLORS[ord(description[0]) % len(PRETTY_COLORS)]
+
+                outputs = truncate_middle(
+                    " " + outputs, console.width - DESCRIPTION_WIDTH
+                )
+
+                console.print(
+                    Text(description.ljust(DESCRIPTION_WIDTH), style=color)
+                    + Text(outputs, style="white"),
+                    highlight=False,
+                    markup=False,
+                )
                 continue
 
-            try:
-                parameters, _, command = decoded.strip().partition(PRETTY_SEPARATOR)
-                finished_edges, total_edges = [int(x) for x in parameters.split(",")]
-            except ValueError:
-                console.print(decoded, highlight=False, markup=False)
+            held_prefixes = (PRETTY_PREFIX, *NINJA_OUTPUT_NONPARSED_BLACKLIST)
+            if any(prefix.startswith(line_start) for prefix in held_prefixes):
                 continue
 
-            progress.update(
-                task_id,
-                completed=finished_edges,
-                total=total_edges,
-            )
+            progress.live.stop()
+            chunk = line_start
+            line_start = b""
+            while True:
+                sys.stdout.buffer.write(chunk)
+                sys.stdout.buffer.flush()
+                if chunk.endswith(b"\n"):
+                    break
 
-            if any(b in decoded for b in NINJA_OUTPUT_PARSED_BLACKLIST):
-                continue
+                available = stdout.peek()
+                if not available:
+                    break
 
-            description, _, outputs = command.partition(" ")
+                newline_index = available.find(b"\n")
+                if newline_index == -1:
+                    chunk = stdout.read(len(available))
+                else:
+                    chunk = stdout.read(newline_index + 1)
 
-            color = PRETTY_COLORS[ord(description[0]) % len(PRETTY_COLORS)]
-
-            outputs = truncate_middle(" " + outputs, console.width - DESCRIPTION_WIDTH)
-
-            console.print(
-                Text(description.ljust(DESCRIPTION_WIDTH), style=color)
-                + Text(outputs, style="white"),
-                highlight=False,
-                markup=False,
-            )
+        sys.stdout.buffer.write(line_start)
 
     return p.wait()
