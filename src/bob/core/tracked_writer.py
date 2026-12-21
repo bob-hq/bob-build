@@ -1,3 +1,4 @@
+import os
 from io import TextIOWrapper
 
 from bob.core.external.ninja_syntax import Writer, as_list
@@ -23,8 +24,14 @@ class TrackedWriter(Writer):
         pool: str | None = None,
         dyndep: str | None = None,
     ) -> list[str]:
-        self.outputs.update(as_list(outputs), as_list(implicit_outputs))
-        self.inputs.update(as_list(inputs), as_list(implicit), as_list(order_only))
+        outputs = self._normalize(outputs)
+        inputs = self._normalize(inputs)
+        implicit = self._normalize(implicit)
+        order_only = self._normalize(order_only)
+        implicit_outputs = self._normalize(implicit_outputs)
+
+        self.outputs.update(outputs, implicit_outputs)
+        self.inputs.update(inputs, implicit, order_only)
 
         return super().build(
             outputs,
@@ -40,3 +47,7 @@ class TrackedWriter(Writer):
 
     def roots(self) -> set[str]:
         return self.outputs - self.inputs
+
+    @staticmethod
+    def _normalize(paths: str | list[str] | None) -> list[str]:
+        return list(dict.fromkeys(os.path.normpath(path) for path in as_list(paths)))

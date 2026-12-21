@@ -1,3 +1,4 @@
+import os
 import runpy
 import shlex
 import sys
@@ -137,7 +138,7 @@ class Context:
         )
 
         default = str(self.builddir / BOB_BUILDDIR_SUBDIRECTORY / "default")
-        roots = self.writer.roots() - {str(configure.path)}
+        roots = self.writer.roots() - {os.path.normpath(configure.path)}
         self.writer.build(default, "phony", sorted(roots))
         self.writer.default(default)
 

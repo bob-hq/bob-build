@@ -314,3 +314,24 @@ def test_build_target_starting_with_dash(bobfile: Path) -> None:
     build(Path("."), bobfile, targets=["-out"])
 
     assert Path("-out").read_text() == "hi\n"
+
+
+def test_build_deduplicates_normalized_dependencies(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            glob("*", "a")
+            glob("*", "b/../a")
+            glob("*", "./a/")
+            read("Bobfile")
+            read("b/../Bobfile")
+        """)
+    )
+
+    (unique_tmp_path / "a").mkdir()
+    (unique_tmp_path / "b").mkdir()
+
+    build(builddir, bobfile)
