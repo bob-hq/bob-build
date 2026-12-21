@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [0.1.22] - 2026-12-21
+
+https://github.com/bob-hq/bob/compare/v0.1.21...v0.1.22
+
+## Fixed
+
+- `shell` commands run once per build instead of twice, since `build.ninja` now has an explicit `default` that leaves out `build.ninja` itself.
+- Pretty output prints lines that aren't Ninja statuses (e.g. progress bars from commands in the `console` pool) as they arrive instead of line by line.
+
+
 ## [0.1.21] - 2026-12-20
 
 https://github.com/bob-hq/bob/compare/v0.1.20...v0.1.21
