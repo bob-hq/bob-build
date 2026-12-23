@@ -97,6 +97,15 @@ class Context:
 
         self.current_src_subdir = Path(".")
 
+        # Make a best-effort attempt to record configure dependencies for all Python files imported
+        # now during configration. This catches Bob itself and any "normal" packages imported by the
+        # user Bobfiles.
+        self.configure_phony_implicit_dependencies.update(
+            mod.__file__
+            for mod in sys.modules.values()
+            if hasattr(mod, "__file__") and mod.__file__ is not None
+        )
+
         assert self.writer is not None
         self.writer.build(
             sorted(
