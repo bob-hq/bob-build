@@ -5,6 +5,7 @@ from collections.abc import Collection, Iterable
 from contextlib import AbstractContextManager, nullcontext
 from pathlib import Path
 
+import rich_click as click
 from ninja import BIN_DIR as NINJA_BIN_DIR
 
 from bob.core.commands.clean import clean
@@ -54,15 +55,22 @@ def build(
     jobs: int | None = None,
     no_jobserver: bool = False,
     ignore_invalid_jobserver: bool = False,
+    ignore_existing_jobserver: bool = False,
     no_pretty: bool = False,
     allow_build_outside_builddir: bool = False,
     extra_ninja_arguments: list[str] | None = None,
 ) -> None:
     use_running_jobserver = (
-        jobs is None
-        and not no_jobserver
+        not no_jobserver
+        and not ignore_existing_jobserver
         and has_usable_jobserver(ignore_invalid_jobserver)
     )
+    if use_running_jobserver and jobs is not None:
+        raise click.ClickException(
+            f"Expected no `-j` since a jobserver is already running, but got `-j {jobs}`."
+            " Remove it to use the running jobserver, or use"
+            " `--ignore-existing-jobserver` to ignore that one."
+        )
 
     if jobs is None:
         jobs = os.cpu_count() or 1

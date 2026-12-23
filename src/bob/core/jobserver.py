@@ -103,8 +103,8 @@ def has_usable_jobserver(ignore_invalid: bool) -> bool:
     if not ignore_invalid:
         raise click.ClickException(
             f'Expected the running jobserver "{auth}" (from MAKEFLAGS) to work with'
-            f" Ninja, but {problem}. Fix it, use `-j` or `--no-jobserver` to build"
-            " without it, or `--ignore-invalid-jobserver` to start another."
+            f" Ninja, but {problem}. Fix it, use `--no-jobserver` to build without"
+            " one, or `--ignore-invalid-jobserver` to start another."
         )
 
     logger.warning(

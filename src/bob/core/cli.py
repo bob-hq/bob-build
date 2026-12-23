@@ -193,6 +193,11 @@ def configure(
     help="Start a jobserver if the running one doesn't work with Ninja, instead of failing.",
 )
 @option(
+    "--ignore-existing-jobserver",
+    is_flag=True,
+    help="Start a jobserver even if one is already running (needed for `-j` then).",
+)
+@option(
     "--no-pretty",
     is_flag=True,
     envvar="BOB_NO_PRETTY",
@@ -219,6 +224,7 @@ def build(
     jobs: int | None,
     no_jobserver: bool,
     ignore_invalid_jobserver: bool,
+    ignore_existing_jobserver: bool,
     no_pretty: bool,
     allow_build_outside_builddir: bool,
 ) -> None:
@@ -238,6 +244,7 @@ def build(
         jobs=jobs,
         no_jobserver=no_jobserver,
         ignore_invalid_jobserver=ignore_invalid_jobserver,
+        ignore_existing_jobserver=ignore_existing_jobserver,
         no_pretty=no_pretty,
         allow_build_outside_builddir=allow_build_outside_builddir,
         extra_ninja_arguments=cast(list[str], ctx.meta["unprocessed"]),

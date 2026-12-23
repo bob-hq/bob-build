@@ -89,10 +89,30 @@ def test_build_uses_running_jobserver(
     assert get_most_parallel_jobs() == RUNNING_JOBS
 
 
-def test_build_explicit_jobs_starts_jobserver(
+@pytest.mark.parametrize("jobs", [0, RUNNING_JOBS + 1])
+def test_build_explicit_jobs_fails_with_running_jobserver(
+    bobfile: Path, builddir: Path, fifo_makeflags: str, jobs: int
+) -> None:
+    with pytest.raises(ClickException, match=f"got `-j {jobs}`"):
+        build(builddir, bobfile, jobs=jobs)
+
+    assert not Path("log").exists()
+
+
+def test_build_explicit_jobs_without_running_jobserver(
+    monkeypatch: pytest.MonkeyPatch, bobfile: Path, builddir: Path
+) -> None:
+    monkeypatch.delenv("MAKEFLAGS", raising=False)
+
+    build(builddir, bobfile, jobs=RUNNING_JOBS + 1)
+
+    assert get_most_parallel_jobs() == RUNNING_JOBS + 1
+
+
+def test_build_ignores_existing_jobserver(
     bobfile: Path, builddir: Path, fifo_makeflags: str
 ) -> None:
-    build(builddir, bobfile, jobs=RUNNING_JOBS + 1)
+    build(builddir, bobfile, jobs=RUNNING_JOBS + 1, ignore_existing_jobserver=True)
 
     assert get_job_makeflags(builddir) != fifo_makeflags
     assert get_most_parallel_jobs() == RUNNING_JOBS + 1
@@ -219,7 +239,10 @@ def test_build_fails_on_pipe_that_ninja_does_not_support(
         build(builddir, bobfile)
 
 
-@pytest.mark.parametrize("arguments", [["-j", "2"], ["--no-jobserver"]])
+@pytest.mark.parametrize(
+    "arguments",
+    [["-j", "2", "--ignore-existing-jobserver"], ["--no-jobserver"]],
+)
 def test_cli_opts_out_of_invalid_jobserver(
     monkeypatch: pytest.MonkeyPatch, builddir: Path, arguments: list[str]
 ) -> None:
