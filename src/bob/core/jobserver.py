@@ -1,11 +1,103 @@
 import os
+import re
+import stat
+import subprocess
 import sys
 import tempfile
 from collections.abc import Generator
 from contextlib import contextmanager
+from logging import getLogger
 from pathlib import Path
 
+from ninja import BIN_DIR as NINJA_BIN_DIR
+
 from bob.core.external import jobserver_pool
+
+logger = getLogger(__name__)
+
+
+def _parse_descriptors(auth: str) -> list[int] | None:
+    if re.fullmatch(r"-?\d+,-?\d+", auth) is None:
+        return None
+
+    return [int(descriptor) for descriptor in auth.split(",")]
+
+
+def _find_running_jobserver() -> str | None:
+    auth = None
+    for flag in os.environ.get("MAKEFLAGS", "").split():
+        name, _, value = flag.partition("=")
+        if name in ("--jobserver-auth", "--jobserver-fds"):
+            auth = value
+
+    if auth is None:
+        return None
+
+    descriptors = _parse_descriptors(auth)
+    if descriptors is not None and min(descriptors) < 0:
+        return None
+
+    return auth
+
+
+def _find_pipe_problem(descriptors: list[int]) -> str | None:
+    ninja_version = subprocess.check_output(
+        [Path(NINJA_BIN_DIR) / "ninja", "--version"], text=True
+    ).strip()
+    if "jobserver-pipe" not in ninja_version:
+        return f"Ninja {ninja_version} only supports fifo jobservers, not pipes"
+
+    for descriptor in descriptors:
+        try:
+            mode = os.fstat(descriptor).st_mode
+        except OSError as error:
+            return f"file descriptor {descriptor} isn't open ({error.strerror})"
+
+        if not stat.S_ISFIFO(mode):
+            return f"file descriptor {descriptor} isn't a pipe"
+
+    return None
+
+
+def _find_fifo_problem(path: Path) -> str | None:
+    if not path.is_fifo():
+        return f"there is no fifo at {path}"
+
+    if not os.access(path, os.R_OK | os.W_OK):
+        return f"{path} isn't readable and writable"
+
+    return None
+
+
+def _find_jobserver_problem(auth: str) -> str | None:
+    make_options = os.environ["MAKEFLAGS"].split()[0]
+    if not make_options.startswith("-") and "n" in make_options:
+        return "Ninja ignores the jobserver of `make -n`"
+
+    descriptors = _parse_descriptors(auth)
+    if descriptors is not None:
+        return _find_pipe_problem(descriptors)
+
+    if auth.startswith("fifo:"):
+        return _find_fifo_problem(Path(auth.removeprefix("fifo:")))
+
+    return "Ninja only supports `fifo:PATH` and `READ,WRITE` jobservers"
+
+
+def has_usable_jobserver() -> bool:
+    if sys.platform == "win32" or sys.platform == "cygwin":
+        return False
+
+    auth = _find_running_jobserver()
+    if auth is None:
+        return False
+
+    problem = _find_jobserver_problem(auth)
+    if problem is None:
+        return True
+
+    logger.warning(f'Ignoring the running jobserver "{auth}": {problem}')
+    return False
 
 
 def _restore_makeflags(original: str | None) -> None:

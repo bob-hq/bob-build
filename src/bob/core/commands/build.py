@@ -11,7 +11,7 @@ from bob.core.commands.clean import clean
 from bob.core.commands.compdb import compdb
 from bob.core.commands.configure import configure
 from bob.core.constants import get_build_ninja_path
-from bob.core.jobserver import jobserver
+from bob.core.jobserver import has_usable_jobserver, jobserver
 from bob.core.pretty import pretty_run_ninja
 
 
@@ -33,7 +33,7 @@ def run_ninja(
     arguments.extend(["--", *targets])
 
     returncode = (
-        subprocess.run(arguments, check=False).returncode
+        subprocess.run(arguments, check=False, close_fds=False).returncode
         if no_pretty
         else pretty_run_ninja(arguments)
     )
@@ -57,6 +57,8 @@ def build(
     allow_build_outside_builddir: bool = False,
     extra_ninja_arguments: list[str] | None = None,
 ) -> None:
+    use_running_jobserver = jobs is None and not no_jobserver and has_usable_jobserver()
+
     if jobs is None:
         jobs = os.cpu_count() or 1
 
@@ -64,7 +66,7 @@ def build(
 
     if no_jobserver or jobs == 0:
         extra_ninja_arguments = [f"-j{jobs}", *(extra_ninja_arguments or [])]
-    else:
+    elif not use_running_jobserver:
         context = jobserver(jobs)
 
     with context:

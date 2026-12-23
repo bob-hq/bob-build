@@ -179,14 +179,13 @@ def configure(
     "--jobs",
     "jobs",
     type=click.IntRange(min=0),
-    default=os.cpu_count(),
     help="Run this many jobs in parallel (0 means infinity).",
-    show_default=True,
+    show_default="running jobserver or CPU count",
 )
 @option(
     "--no-jobserver",
     is_flag=True,
-    help="Don't provide a jobserver.",
+    help="Don't provide a jobserver or use the running one.",
 )
 @option(
     "--no-pretty",
