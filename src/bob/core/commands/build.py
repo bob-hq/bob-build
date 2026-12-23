@@ -53,11 +53,16 @@ def build(
     targets: Collection[str] = (),
     jobs: int | None = None,
     no_jobserver: bool = False,
+    ignore_invalid_jobserver: bool = False,
     no_pretty: bool = False,
     allow_build_outside_builddir: bool = False,
     extra_ninja_arguments: list[str] | None = None,
 ) -> None:
-    use_running_jobserver = jobs is None and not no_jobserver and has_usable_jobserver()
+    use_running_jobserver = (
+        jobs is None
+        and not no_jobserver
+        and has_usable_jobserver(ignore_invalid_jobserver)
+    )
 
     if jobs is None:
         jobs = os.cpu_count() or 1

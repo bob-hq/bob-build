@@ -1,4 +1,5 @@
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Generator
@@ -6,6 +7,7 @@ from pathlib import Path
 from textwrap import dedent
 
 import pytest
+from click import ClickException
 
 from bob.core.commands.build import build
 from bob.core.external import jobserver_pool
@@ -154,3 +156,75 @@ def test_cli_uses_running_jobserver(builddir: Path, fifo_makeflags: str) -> None
 
     assert get_job_makeflags(builddir) == fifo_makeflags
     assert get_most_parallel_jobs() == RUNNING_JOBS
+
+
+INVALID_JOBSERVERS = [
+    (" --jobserver-auth=fifo:/missing", "there is no fifo at /missing"),
+    (" --jobserver-auth=fifo:/dev/null", "there is no fifo at /dev/null"),
+    (" --jobserver-auth=1000,1001", "file descriptor 1000 isn't open"),
+    (" --jobserver-fds=1000,1001", "file descriptor 1000 isn't open"),
+    (" --jobserver-auth=semaphore", "Ninja only supports"),
+    ("n --jobserver-auth=fifo:/missing", "Ninja ignores the jobserver of `make -n`"),
+]
+
+
+@pytest.mark.parametrize(("makeflags", "problem"), INVALID_JOBSERVERS)
+def test_build_fails_on_invalid_jobserver(
+    monkeypatch: pytest.MonkeyPatch,
+    bobfile: Path,
+    builddir: Path,
+    makeflags: str,
+    problem: str,
+) -> None:
+    monkeypatch.setenv("MAKEFLAGS", makeflags)
+
+    with pytest.raises(ClickException, match=re.escape(problem)):
+        build(builddir, bobfile)
+
+    assert not Path("log").exists()
+
+
+@pytest.mark.parametrize(("makeflags", "problem"), INVALID_JOBSERVERS)
+def test_build_ignores_invalid_jobserver(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    bobfile: Path,
+    builddir: Path,
+    makeflags: str,
+    problem: str,
+) -> None:
+    monkeypatch.setenv("MAKEFLAGS", makeflags)
+
+    build(builddir, bobfile, ignore_invalid_jobserver=True)
+
+    assert "Ignoring the running jobserver" in caplog.text
+    assert problem in caplog.text
+    assert "--jobserver-auth=fifo:" in get_job_makeflags(builddir)
+    assert get_job_makeflags(builddir) != makeflags
+
+
+def test_build_fails_on_pipe_that_ninja_does_not_support(
+    monkeypatch: pytest.MonkeyPatch,
+    unique_tmp_path: Path,
+    bobfile: Path,
+    builddir: Path,
+    pipe_makeflags: str,
+) -> None:
+    ninja = unique_tmp_path / "ninja"
+    ninja.write_text("#!/bin/sh\necho 1.13.2\n")
+    ninja.chmod(0o755)
+    monkeypatch.setattr("bob.core.jobserver.NINJA_BIN_DIR", str(unique_tmp_path))
+
+    with pytest.raises(ClickException, match="Ninja 1.13.2 only supports fifo"):
+        build(builddir, bobfile)
+
+
+@pytest.mark.parametrize("arguments", [["-j", "2"], ["--no-jobserver"]])
+def test_cli_opts_out_of_invalid_jobserver(
+    monkeypatch: pytest.MonkeyPatch, builddir: Path, arguments: list[str]
+) -> None:
+    monkeypatch.setenv("MAKEFLAGS", " --jobserver-auth=fifo:/missing")
+
+    subprocess.run([sys.executable, "-m", "bob", "build", *arguments], check=True)
+
+    assert (builddir / "out-0").exists()

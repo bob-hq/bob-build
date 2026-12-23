@@ -8,9 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## Added
+
+- `--ignore-invalid-jobserver`, which starts a jobserver when the running one doesn't work with Ninja.
+
 ## Changed
 
 - `bob build` uses the running jobserver (e.g. of `make -j`) instead of starting another, unless `-j` or `--no-jobserver` is given.
+- `bob build` fails if the running jobserver doesn't work with Ninja (e.g. its fifo is missing or its file descriptors are closed).
 
 
 ## [0.1.23] - 2026-12-21

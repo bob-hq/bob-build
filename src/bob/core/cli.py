@@ -188,6 +188,11 @@ def configure(
     help="Don't provide a jobserver or use the running one.",
 )
 @option(
+    "--ignore-invalid-jobserver",
+    is_flag=True,
+    help="Start a jobserver if the running one doesn't work with Ninja, instead of failing.",
+)
+@option(
     "--no-pretty",
     is_flag=True,
     envvar="BOB_NO_PRETTY",
@@ -213,6 +218,7 @@ def build(
     targets: Collection[str],
     jobs: int | None,
     no_jobserver: bool,
+    ignore_invalid_jobserver: bool,
     no_pretty: bool,
     allow_build_outside_builddir: bool,
 ) -> None:
@@ -231,6 +237,7 @@ def build(
         targets=targets,
         jobs=jobs,
         no_jobserver=no_jobserver,
+        ignore_invalid_jobserver=ignore_invalid_jobserver,
         no_pretty=no_pretty,
         allow_build_outside_builddir=allow_build_outside_builddir,
         extra_ninja_arguments=cast(list[str], ctx.meta["unprocessed"]),

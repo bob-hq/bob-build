@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from logging import getLogger
 from pathlib import Path
 
+import rich_click as click
 from ninja import BIN_DIR as NINJA_BIN_DIR
 
 from bob.core.external import jobserver_pool
@@ -51,7 +52,10 @@ def _find_pipe_problem(descriptors: list[int]) -> str | None:
         try:
             mode = os.fstat(descriptor).st_mode
         except OSError as error:
-            return f"file descriptor {descriptor} isn't open ({error.strerror})"
+            return (
+                f"file descriptor {descriptor} isn't open ({error.strerror}), maybe"
+                " since the Makefile recipe that runs Bob doesn't start with `+`"
+            )
 
         if not stat.S_ISFIFO(mode):
             return f"file descriptor {descriptor} isn't a pipe"
@@ -84,7 +88,7 @@ def _find_jobserver_problem(auth: str) -> str | None:
     return "Ninja only supports `fifo:PATH` and `READ,WRITE` jobservers"
 
 
-def has_usable_jobserver() -> bool:
+def has_usable_jobserver(ignore_invalid: bool) -> bool:
     if sys.platform == "win32" or sys.platform == "cygwin":
         return False
 
@@ -96,7 +100,16 @@ def has_usable_jobserver() -> bool:
     if problem is None:
         return True
 
-    logger.warning(f'Ignoring the running jobserver "{auth}": {problem}')
+    if not ignore_invalid:
+        raise click.ClickException(
+            f'Expected the running jobserver "{auth}" (from MAKEFLAGS) to work with'
+            f" Ninja, but {problem}. Fix it, use `-j` or `--no-jobserver` to build"
+            " without it, or `--ignore-invalid-jobserver` to start another."
+        )
+
+    logger.warning(
+        f'Ignoring the running jobserver "{auth}" and starting another: {problem}'
+    )
     return False
 
 
