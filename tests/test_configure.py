@@ -108,3 +108,27 @@ def test_configure_include_keeps_file(
     (unique_tmp_path / "included.bob").touch()
 
     configure(builddir, bobfile)
+
+
+def test_configure_subbob_error(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            subbob("sub")
+        """)
+    )
+    (unique_tmp_path / "sub").mkdir()
+    (unique_tmp_path / "sub" / "Bobfile").write_text(
+        dedent("""
+            from bob.prelude import *
+
+            src_in("inside")
+            raise RuntimeError("subbob exception")
+        """)
+    )
+
+    with pytest.raises(RuntimeError, match="subbob exception"):
+        configure(builddir, bobfile)

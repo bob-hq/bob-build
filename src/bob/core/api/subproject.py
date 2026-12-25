@@ -79,9 +79,13 @@ def subbob(
         changes,
     ):
         scopes_before = list(context.scopes)
-        context.evaluate(bobfile)
-        for scope in [s for s in reversed(context.scopes) if s not in scopes_before]:
-            scope.close()
+        try:
+            context.evaluate(bobfile)
+        finally:
+            for scope in [
+                s for s in reversed(context.scopes) if s not in scopes_before
+            ]:
+                scope.close()
         return context.exports
 
 
