@@ -32,9 +32,13 @@ def include(path: str | Path) -> None:
     assert caller is not None
 
     with AttributeScope(context, {"current_src_subdir": bobfile.parent}):
-        caller.f_globals.update(
-            runpy.run_path(str(bobfile), caller.f_globals | caller.f_locals)
-        )
+        names = runpy.run_path(str(bobfile), caller.f_globals | caller.f_locals)
+
+    caller.f_globals.update(
+        (name, value)
+        for name, value in names.items()
+        if not (name.startswith("__") and name.endswith("__"))
+    )
 
 
 # TODO: change `imports` to not be kwargs (to avoid breakages/confusion with regard to other parameters) in 0.2

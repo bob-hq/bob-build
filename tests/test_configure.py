@@ -90,3 +90,21 @@ def test_configure_error_traceback(bobfile: Path, builddir: Path) -> None:
     assert result.returncode != 0
     assert "configure exception" in result.stdout
     assert "Error in sys.excepthook" not in result.stderr
+
+
+def test_configure_include_keeps_file(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from pathlib import Path
+
+            from bob.prelude import *
+
+            include("included.bob")
+            assert Path(__file__).name == "Bobfile", __file__
+        """)
+    )
+    (unique_tmp_path / "included.bob").touch()
+
+    configure(builddir, bobfile)
