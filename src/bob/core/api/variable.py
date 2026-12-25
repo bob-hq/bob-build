@@ -6,7 +6,7 @@ if TYPE_CHECKING:
     from bob.core.api.rule import Rule, RuleInput
     from bob.core.api.scoped_value import ScopedRule
 
-NINJA_PROVIDED_VARIABLES = {"in", "out"}
+NINJA_PROVIDED_VARIABLES = {"in", "in_newline", "out"}
 NINJA_SPECIAL_VARIABLES = {
     *NINJA_PROVIDED_VARIABLES,
     "command",
@@ -16,7 +16,6 @@ NINJA_SPECIAL_VARIABLES = {
     "description",
     "dyndep",
     "generator",
-    "in_newline",
     "pool",
     "restat",
     "rspfile",

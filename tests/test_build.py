@@ -490,3 +490,23 @@ def test_compdb_in_current_directory(bobfile: Path) -> None:
         for entry in json.loads(Path("compile_commands.json").read_text())
         if entry["command"]
     ] == []
+
+
+def test_build_in_newline(unique_tmp_path: Path, bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule(
+                "cat $rspfile > $out", rspfile="$out.rsp", rspfile_content="$in_newline"
+            ).build("inputs", inputs=["a", "b"])
+        """)
+    )
+    (unique_tmp_path / "a").touch()
+    (unique_tmp_path / "b").touch()
+
+    build(builddir, bobfile)
+
+    assert (builddir / "inputs").read_text() == (
+        f"{unique_tmp_path / 'a'}\n{unique_tmp_path / 'b'}"
+    )
