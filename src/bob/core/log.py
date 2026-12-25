@@ -20,7 +20,7 @@ def setup() -> None:
         suppress=[
             click,
             rich_click,
-            bob,
+            *bob.__path__,
             runpy,
             # .venv/bin/bob
             str(Path(sys.executable).with_name("bob")),

@@ -75,3 +75,18 @@ def test_configure_lazy(bobfile: Path, builddir: Path) -> None:
 def test_configure_rejects_config_without_value(builddir: Path) -> None:
     with pytest.raises(ValueError, match='Invalid config "KEY", expected KEY=VALUE'):
         resolve_configs(builddir, ["KEY"])
+
+
+def test_configure_error_traceback(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text('raise RuntimeError("configure exception")\n')
+
+    result = subprocess.run(
+        [sys.executable, "-m", "bob", "configure", "-f", bobfile, "-B", builddir],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode != 0
+    assert "configure exception" in result.stdout
+    assert "Error in sys.excepthook" not in result.stderr
