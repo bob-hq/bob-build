@@ -6,7 +6,11 @@ from pathlib import Path
 from ninja import BIN_DIR as NINJA_BIN_DIR
 
 from bob.core.commands.configure import configure
-from bob.core.constants import COMPDB_PATH, get_compdb_ninja_path
+from bob.core.constants import (
+    COMPDB_PATH,
+    get_build_ninja_path,
+    get_compdb_ninja_path,
+)
 
 
 def compdb(
@@ -18,8 +22,6 @@ def compdb(
     targets: Collection[str] = (),
     allow_build_outside_builddir: bool = False,
 ) -> None:
-    build_compdb_path = builddir / COMPDB_PATH
-
     configure(
         builddir,
         bobfile,
@@ -28,6 +30,30 @@ def compdb(
         lazy=True,
         allow_build_outside_builddir=allow_build_outside_builddir,
     )
+
+    build_ninja_path = get_build_ninja_path(builddir)
+    returncode = subprocess.run(
+        [
+            Path(NINJA_BIN_DIR) / "ninja",
+            "-f",
+            build_ninja_path,
+            "--quiet",
+            "--",
+            build_ninja_path,
+        ],
+        check=False,
+    ).returncode
+
+    if returncode != 0:
+        sys.exit(returncode)
+
+    write_compdb(builddir, dont_symlink, targets)
+
+
+def write_compdb(
+    builddir: Path, dont_symlink: bool, targets: Collection[str] = ()
+) -> None:
+    build_compdb_path = builddir / COMPDB_PATH
 
     ninja_args = (
         ["-t", "compdb"]

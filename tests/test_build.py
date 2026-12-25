@@ -1,9 +1,11 @@
+import json
 from pathlib import Path
 from textwrap import dedent
 
 import pytest
 
 from bob.core.commands.build import build
+from bob.core.commands.compdb import compdb
 from bob.core.constants import get_build_ninja_path
 from tests.utilities import (
     assert_modification_time_does_not_change,
@@ -421,3 +423,26 @@ def test_build_keeps_rule_variables_after_subbob(
     build(builddir, bobfile)
 
     assert (builddir / "message").read_text() == "hi\n"
+
+
+def test_compdb_reconfigures(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    contents = dedent("""
+        from bob.prelude import *
+
+        Rule("cp $in $out", compile_command="cc -c $in").build("a.o", inputs=["a.c"])
+    """)
+    bobfile.write_text(contents)
+    (unique_tmp_path / "a.c").touch()
+
+    compdb(builddir, bobfile, dont_symlink=True)
+
+    bobfile.write_text(contents.replace("a.", "b."))
+    compdb(builddir, bobfile, dont_symlink=True)
+
+    assert [
+        entry["file"]
+        for entry in json.loads((builddir / "compile_commands.json").read_text())
+        if entry["command"]
+    ] == [str(unique_tmp_path / "b.c")]

@@ -8,7 +8,7 @@ from pathlib import Path
 from ninja import BIN_DIR as NINJA_BIN_DIR
 
 from bob.core.commands.clean import clean
-from bob.core.commands.compdb import compdb
+from bob.core.commands.compdb import write_compdb
 from bob.core.commands.configure import configure
 from bob.core.constants import get_build_ninja_path
 from bob.core.jobserver import has_running_jobserver, provide_jobserver
@@ -96,11 +96,4 @@ def build(
             run_ninja(builddir, targets, no_pretty, extra_ninja_arguments)
         finally:
             if not no_compdb and get_build_ninja_path(builddir).exists():
-                compdb(
-                    builddir,
-                    bobfile,
-                    dont_symlink=not symlink_compdb,
-                    use_current_configs=True,
-                    targets=targets,
-                    allow_build_outside_builddir=allow_build_outside_builddir,
-                )
+                write_compdb(builddir, dont_symlink=not symlink_compdb, targets=targets)
