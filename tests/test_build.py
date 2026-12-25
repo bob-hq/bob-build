@@ -446,3 +446,18 @@ def test_compdb_reconfigures(
         for entry in json.loads((builddir / "compile_commands.json").read_text())
         if entry["command"]
     ] == [str(unique_tmp_path / "b.c")]
+
+
+def test_build_builddir_with_dollar(bobfile: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule("echo hi > $out").build("hi")
+        """)
+    )
+    builddir = Path("build$dollar")
+
+    build(builddir, bobfile)
+
+    assert (builddir / "bob" / ".ninja_log").exists()
