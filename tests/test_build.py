@@ -526,3 +526,17 @@ def test_build_rspfile_variable(bobfile: Path, builddir: Path) -> None:
     build(builddir, bobfile)
 
     assert (builddir / "out").read_text() == "hi"
+
+
+def test_build_depfile_variable(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule("echo $out: > $depfile && touch $out", depfile="$out.d").build("out")
+        """)
+    )
+
+    build(builddir, bobfile)
+
+    assert (builddir / "out").exists()

@@ -310,6 +310,7 @@ class Rule(Generic[OutputType]):
         self.implicit = ScopedValue(list(implicit or []))
         self.order_only = ScopedValue(list(order_only or []))
         self.implicit_outputs = ScopedValue(list(implicit_outputs or []))
+        self.has_depfile = depfile is not None
         self.has_rspfile = rspfile is not None
 
         for key, value in (variables or {}).items():
@@ -404,11 +405,11 @@ class Rule(Generic[OutputType]):
         if self.single_input and (inputs is None or len(inputs) != 1):
             raise ValueError("Expected a single input!")
 
-        provided_variables = (
-            {*NINJA_PROVIDED_VARIABLES, "rspfile"}
-            if self.has_rspfile
-            else NINJA_PROVIDED_VARIABLES
-        )
+        provided_variables = set(NINJA_PROVIDED_VARIABLES)
+        if self.has_depfile:
+            provided_variables.add("depfile")
+        if self.has_rspfile:
+            provided_variables.add("rspfile")
 
         with ScopeStack(
             [self[key].set(value) for key, value in (variables or {}).items()]
