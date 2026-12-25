@@ -89,3 +89,9 @@ def test_scoped_value_add_list(context: Context) -> None:
 def test_rule_invalid_dollar(context: Context) -> None:
     with pytest.raises(ValueError, match=r"Invalid command: 'echo \$ > \$out'"):
         Rule("echo $ > $out")
+
+
+def test_rule_variable_names_like_ninja(context: Context) -> None:
+    rule: Rule[FileTarget] = Rule("echo hi > $out-tmp")
+    with pytest.raises(ValueError, match='Variable "out-tmp" is uninitialized'):
+        rule.build("out")
