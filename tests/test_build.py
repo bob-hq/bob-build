@@ -378,3 +378,22 @@ def test_build_allow_build_outside_builddir_after_build(
     build(builddir, bobfile, allow_build_outside_builddir=True)
 
     assert Path("outside").read_text() == "hi\n"
+
+
+def test_build_reconfigures_after_unclosed_build_in(
+    bobfile: Path, builddir: Path
+) -> None:
+    contents = dedent("""
+        from bob.prelude import *
+
+        build_in("out")
+        Rule("echo one > $out").build("message")
+    """)
+    bobfile.write_text(contents)
+
+    build(builddir, bobfile)
+
+    bobfile.write_text(contents.replace("one", "two"))
+    build(builddir, bobfile)
+
+    assert (builddir / "out" / "message").read_text() == "two\n"

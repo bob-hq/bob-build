@@ -96,6 +96,7 @@ class Context:
         from bob.core.api.rule import Rule, RuleInput
 
         self.current_src_subdir = Path(".")
+        self.current_build_subdir = Path(".")
 
         # Make a best-effort attempt to record configure dependencies for all Python files imported
         # now during configration. This catches Bob itself and any "normal" packages imported by the
