@@ -8,6 +8,14 @@ from pathlib import Path
 from bob.core.external import jobserver_pool
 
 
+def has_running_jobserver() -> bool:
+    for flag in os.environ.get("MAKEFLAGS", "").split():
+        if flag.startswith(("--jobserver-auth=", "--jobserver-fds=")):
+            return True
+
+    return False
+
+
 def _restore_makeflags(original: str | None) -> None:
     if original is None:
         os.environ.pop("MAKEFLAGS", None)
@@ -16,7 +24,7 @@ def _restore_makeflags(original: str | None) -> None:
 
 
 @contextmanager
-def jobserver(jobs: int) -> Generator[None]:
+def provide_jobserver(jobs: int) -> Generator[None]:
     if jobs <= 0:
         raise ValueError("Cannot run a jobserver with non-positive jobs!")
 

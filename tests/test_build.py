@@ -212,9 +212,9 @@ def test_build_quotes_single_path_variable(
     assert (builddir / "copied.txt").read_text() == "contents\n"
 
 
-@pytest.mark.parametrize(("jobs", "no_jobserver"), [(0, False), (2, True)])
+@pytest.mark.parametrize(("jobs", "dont_provide_jobserver"), [(0, False), (2, True)])
 def test_build_jobs(
-    bobfile: Path, builddir: Path, jobs: int, no_jobserver: bool
+    bobfile: Path, builddir: Path, jobs: int, dont_provide_jobserver: bool
 ) -> None:
     bobfile.write_text(
         dedent("""
@@ -224,7 +224,7 @@ def test_build_jobs(
         """)
     )
 
-    build(builddir, bobfile, jobs=jobs, no_jobserver=no_jobserver)
+    build(builddir, bobfile, jobs=jobs, dont_provide_jobserver=dont_provide_jobserver)
 
     assert (builddir / "hi").read_text() == "hi\n"
 

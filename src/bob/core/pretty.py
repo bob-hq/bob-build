@@ -88,7 +88,11 @@ def pretty_run_ninja(arguments: list[os.PathLike[str] | str]) -> int:
     env["CLICOLOR_FORCE"] = "1"
 
     p = subprocess.Popen(
-        arguments, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env
+        arguments,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        env=env,
+        close_fds=False,
     )
     assert p.stdout is not None
     stdout = cast("io.BufferedReader[io.FileIO]", p.stdout)

@@ -678,7 +678,9 @@ def shell(
     context.configure_implicit_dependencies.add(generated)
 
     with console():
-        p = subprocess.run(command, shell=True, check=False, stdout=subprocess.PIPE)
+        p = subprocess.run(
+            command, shell=True, check=False, stdout=subprocess.PIPE, close_fds=False
+        )
     if check and p.returncode != 0:
         raise ValueError(f'"{command}" exited with return code {p.returncode}')
 

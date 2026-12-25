@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+
+## Changed
+
+- `bob build` uses the running jobserver (e.g. of `make -j`) instead of starting another, unless `--ignore-existing-jobserver` is given.
+- `bob build -j` fails while a jobserver is running, unless `--ignore-existing-jobserver` is given.
+- `--no-jobserver` is deprecated in favor of `--dont-provide-jobserver`.
+
+
 ## [0.1.23] - 2026-12-21
 
 https://github.com/bob-hq/bob/compare/v0.1.22...v0.1.23

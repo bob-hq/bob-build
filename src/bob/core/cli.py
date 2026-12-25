@@ -179,14 +179,20 @@ def configure(
     "--jobs",
     "jobs",
     type=click.IntRange(min=0),
-    default=os.cpu_count(),
     help="Run this many jobs in parallel (0 means infinity).",
-    show_default=True,
+    show_default="running jobserver or CPU count",
 )
 @option(
+    "--dont-provide-jobserver",
+    # TODO: remove in 0.2
     "--no-jobserver",
     is_flag=True,
     help="Don't provide a jobserver.",
+)
+@option(
+    "--ignore-existing-jobserver",
+    is_flag=True,
+    help="Ignore the running jobserver.",
 )
 @option(
     "--no-pretty",
@@ -213,7 +219,8 @@ def build(
     use_current_configs: bool,
     targets: Collection[str],
     jobs: int | None,
-    no_jobserver: bool,
+    dont_provide_jobserver: bool,
+    ignore_existing_jobserver: bool,
     no_pretty: bool,
     allow_build_outside_builddir: bool,
 ) -> None:
@@ -231,7 +238,8 @@ def build(
         use_current_configs=use_current_configs,
         targets=targets,
         jobs=jobs,
-        no_jobserver=no_jobserver,
+        dont_provide_jobserver=dont_provide_jobserver,
+        ignore_existing_jobserver=ignore_existing_jobserver,
         no_pretty=no_pretty,
         allow_build_outside_builddir=allow_build_outside_builddir,
         extra_ninja_arguments=cast(list[str], ctx.meta["unprocessed"]),
