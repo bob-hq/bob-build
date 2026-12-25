@@ -41,6 +41,7 @@ strict = true
 packages = ["bob", "tests"]
 mypy_path = "src"
 explicit_package_bases = true
+enable_error_code = ["explicit-override"]
 
 [[tool.mypy.overrides]]
 module = "bob.core.external.*"

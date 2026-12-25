@@ -2,7 +2,7 @@ import abc
 from types import TracebackType
 from typing import Any
 
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from bob.core.context import Context
 
@@ -52,16 +52,19 @@ class ScopeStack(Scope):
         super().__init__()
         self.scopes = scopes
 
+    @override
     def _track(self) -> None:
         # Stacks are not tracked by themselves, only their children are.
         # This is required since temporary stack objects (which are created e.g. in or expressions) aren't closed,
         # so tracking them would leak them.
         pass
 
+    @override
     def _close(self) -> None:
         for scope in reversed(self.scopes):
             scope.close()
 
+    @override
     def __or__(self, other: "Scope | ScopeStack") -> Scope:
         if isinstance(other, ScopeStack):
             return ScopeStack(self.scopes + other.scopes)
@@ -87,6 +90,7 @@ class DictionaryScope(Scope):
 
         self.original = original
 
+    @override
     def _close(self) -> None:
         for key in self.changes:
             assert self.variables[key] == self.changes[key], (
@@ -118,6 +122,7 @@ class AttributeScope(Scope):
 
         self.original = original
 
+    @override
     def _close(self) -> None:
         for key in self.changes:
             # The `object` mustn't have changed underneath our feet, we have no sensible action in that case.

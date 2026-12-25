@@ -1,26 +1,33 @@
 repos:
-    - repo: https://github.com/astral-sh/ruff-pre-commit
-      rev: v0.17.6
-      hooks:
-          - id: ruff-check
-          - id: ruff-format
     - repo: local
       hooks:
-          - id: ty-check
-            name: ty check
-            entry: uv run ty check .
-            language: python
-            types_or: [python, pyi]
+          - id: ruff-check
+            name: ruff check
+            entry: uv run ruff check
+            language: system
+            types: [python]
+            pass_filenames: false
+          - id: ruff-format
+            name: ruff format
+            entry: uv run ruff format
+            language: system
+            types: [python]
+            pass_filenames: false
+          - id: mypy
+            name: mypy
+            entry: uv run mypy
+            language: system
+            types: [python]
             pass_filenames: false
           - id: pyright
             name: pyright
             entry: uv run pyright
-            language: python
-            types_or: [python, pyi]
+            language: system
+            types: [python]
             pass_filenames: false
-    - repo: https://github.com/pre-commit/mirrors-mypy
-      rev: v2.1.0
-      hooks:
-          - id: mypy
-            args: [--strict, --ignore-missing-imports]
-            additional_dependencies: [click, rich-click, ninja, pytest]
+          - id: ty-check
+            name: ty check
+            entry: uv run ty check
+            language: system
+            types: [python]
+            pass_filenames: false

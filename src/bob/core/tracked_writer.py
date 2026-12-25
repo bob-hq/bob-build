@@ -1,6 +1,8 @@
 import os
 from io import TextIOWrapper
 
+from typing_extensions import override
+
 from bob.core.external.ninja_syntax import Writer, as_list
 
 
@@ -10,6 +12,7 @@ class TrackedWriter(Writer):
         self.outputs: set[str] = set()
         self.inputs: set[str] = set()
 
+    @override
     def build(
         self,
         outputs: str | list[str],

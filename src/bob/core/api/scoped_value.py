@@ -2,6 +2,8 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Generic, Literal, TypeVar, overload
 
+from typing_extensions import override
+
 from bob.core.api.rule import FileTarget, OutputType, Rule, RuleInput
 from bob.core.api.scope import AttributeScope, Scope
 from bob.core.api.variable import Variable
@@ -56,6 +58,7 @@ class ScopedRule(ScopedValue[Rule[OutputType]], Generic[OutputType]):
         self.variable_names = base.variable_names
         self.variables: dict[str, RuleInput.Multiple] = {}
 
+    @override
     def set(self, value: Rule[OutputType]) -> Scope:
         if value.single_input != self.single_input:
             raise ValueError(
