@@ -6,7 +6,7 @@ from textwrap import dedent
 
 import pytest
 
-from bob.core.commands.configure import configure
+from bob.core.commands.configure import configure, resolve_configs
 from bob.core.constants import get_build_ninja_path
 from tests.utilities import ROOT, assert_modification_time_does_not_change
 
@@ -72,8 +72,6 @@ def test_configure_lazy(bobfile: Path, builddir: Path) -> None:
         configure(builddir, bobfile, lazy=True)
 
 
-def test_configure_rejects_config_without_value(bobfile: Path, builddir: Path) -> None:
-    bobfile.write_text("")
-
+def test_configure_rejects_config_without_value(builddir: Path) -> None:
     with pytest.raises(ValueError, match='Invalid config "KEY", expected KEY=VALUE'):
-        configure(builddir, bobfile, ["KEY"])
+        resolve_configs(builddir, ["KEY"])

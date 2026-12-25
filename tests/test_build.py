@@ -461,3 +461,20 @@ def test_build_builddir_with_dollar(bobfile: Path) -> None:
     build(builddir, bobfile)
 
     assert (builddir / "bob" / ".ninja_log").exists()
+
+
+def test_build_clean_with_current_configs(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule("echo $message > $out").build(
+                "message", variables={"message": config("MESSAGE", required=True)}
+            )
+        """)
+    )
+
+    build(builddir, bobfile, configs=["MESSAGE=hi"])
+    build(builddir, bobfile, do_clean=True, use_current_configs=True)
+
+    assert (builddir / "message").read_text() == "hi\n"

@@ -121,13 +121,12 @@ def configure(
 ) -> None:
     """Generate the Ninja file to build the project."""
 
-    from bob.core.commands.configure import configure
+    from bob.core.commands.configure import configure, resolve_configs
 
     configure(
         builddir=builddir,
         bobfile=bobfile,
-        configs=configs,
-        use_current_configs=use_current_configs,
+        configs=resolve_configs(builddir, configs, use_current_configs),
         allow_build_outside_builddir=allow_build_outside_builddir,
         from_ninja=from_ninja,
     )

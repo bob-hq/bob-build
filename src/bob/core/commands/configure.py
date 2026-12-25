@@ -1,7 +1,8 @@
 import json
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Mapping
 from contextlib import AbstractContextManager, ExitStack, nullcontext
 from pathlib import Path
+from types import MappingProxyType
 from typing import cast
 
 from bob.core.constants import get_arguments_path, get_build_ninja_path
@@ -9,34 +10,38 @@ from bob.core.context import Context
 from bob.core.pretty import pretty_configuring
 
 
+def resolve_configs(
+    builddir: Path, configs: Collection[str] = (), use_current_configs: bool = False
+) -> dict[str, str]:
+    if use_current_configs:
+        assert len(configs) == 0, "Can't provide configs and use current configs!"
+        with open(get_arguments_path(builddir), "r") as f:
+            return cast(dict[str, str], json.load(f)["configs"])
+
+    resolved_configs: dict[str, str] = {}
+    for config in configs:
+        key, separator, value = config.partition("=")
+        if separator == "":
+            raise ValueError(f'Invalid config "{config}", expected KEY=VALUE')
+        resolved_configs[key] = value
+
+    return resolved_configs
+
+
 def configure(
     builddir: Path,
     bobfile: Path,
-    configs: Collection[str] = (),
-    use_current_configs: bool = False,
+    configs: Mapping[str, str] = MappingProxyType({}),
     lazy: bool = False,
     allow_build_outside_builddir: bool = False,
     from_ninja: bool = False,
 ) -> None:
     arguments_path = get_arguments_path(builddir)
-
-    resolved_configs: dict[str, str] = {}
-    if use_current_configs:
-        assert len(configs) == 0, "Can't provide configs and use current configs!"
-        with open(arguments_path, "r") as f:
-            resolved_configs = cast(dict[str, str], json.load(f)["configs"])
-    else:
-        for config in configs:
-            key, separator, value = config.partition("=")
-            if separator == "":
-                raise ValueError(f'Invalid config "{config}", expected KEY=VALUE')
-            resolved_configs[key] = value
-
     serialized_arguments = json.dumps(
         {
             "bobfile": str(bobfile),
             "allow_build_outside_builddir": allow_build_outside_builddir,
-            "configs": resolved_configs,
+            "configs": dict(configs),
         },
         indent=4,
         sort_keys=True,
@@ -59,7 +64,7 @@ def configure(
             Context(
                 builddir,
                 bobfile,
-                resolved_configs,
+                dict(configs),
                 allow_build_outside_builddir,
                 console=console,
             )

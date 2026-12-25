@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ninja import BIN_DIR as NINJA_BIN_DIR
 
-from bob.core.commands.configure import configure
+from bob.core.commands.configure import configure, resolve_configs
 from bob.core.constants import (
     COMPDB_PATH,
     get_build_ninja_path,
@@ -25,8 +25,7 @@ def compdb(
     configure(
         builddir,
         bobfile,
-        configs,
-        use_current_configs,
+        resolve_configs(builddir, configs, use_current_configs),
         lazy=True,
         allow_build_outside_builddir=allow_build_outside_builddir,
     )

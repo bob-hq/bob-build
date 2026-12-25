@@ -9,7 +9,7 @@ from ninja import BIN_DIR as NINJA_BIN_DIR
 
 from bob.core.commands.clean import clean
 from bob.core.commands.compdb import write_compdb
-from bob.core.commands.configure import configure
+from bob.core.commands.configure import configure, resolve_configs
 from bob.core.constants import get_build_ninja_path
 from bob.core.jobserver import has_running_jobserver, provide_jobserver
 from bob.core.pretty import pretty_run_ninja
@@ -79,6 +79,8 @@ def build(
     else:
         context = provide_jobserver(jobs)
 
+    resolved_configs = resolve_configs(builddir, configs, use_current_configs)
+
     with context:
         if do_clean:
             clean(builddir)
@@ -86,8 +88,7 @@ def build(
         configure(
             builddir,
             bobfile,
-            configs,
-            use_current_configs,
+            resolved_configs,
             lazy=True,
             allow_build_outside_builddir=allow_build_outside_builddir,
         )
