@@ -1,4 +1,6 @@
-import sysconfig
+import re
+import subprocess
+import sys
 from pathlib import Path
 from textwrap import dedent
 
@@ -9,7 +11,7 @@ from bob.core.constants import get_build_ninja_path
 from tests.utilities import ROOT, assert_modification_time_does_not_change
 
 CASES_PATH = ROOT / "tests" / "cases"
-PYTHON_STDLIB_PATH = sysconfig.get_path("stdlib")
+PYTHON_PATHS = rf" (?:{re.escape(sys.prefix)}|{re.escape(sys.base_prefix)})/[^\s:]+\.py"
 
 
 @pytest.mark.parametrize(
@@ -19,14 +21,15 @@ def test_configure(pytestconfig: pytest.Config, case: str, builddir: Path) -> No
     bobfile = (CASES_PATH / f"{case}.bob").resolve()
     expected_ninja_path = CASES_PATH / f"{case}.ninja"
 
-    configure(builddir, bobfile)
+    subprocess.run(
+        [sys.executable, "-m", "bob", "configure", "-f", bobfile, "-B", builddir],
+        check=True,
+    )
 
     build_ninja_path = get_build_ninja_path(builddir)
 
-    assert build_ninja_path.is_file()
-
-    actual = build_ninja_path.read_text()
-    actual = actual.replace(str(ROOT), "$root").replace(PYTHON_STDLIB_PATH, "$stdlib")
+    actual = re.sub(PYTHON_PATHS, "", build_ninja_path.read_text())
+    actual = actual.replace(str(ROOT), "$root")
 
     if pytestconfig.getoption("--update"):
         expected_ninja_path.write_text(actual)
