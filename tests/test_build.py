@@ -510,3 +510,19 @@ def test_build_in_newline(unique_tmp_path: Path, bobfile: Path, builddir: Path) 
     assert (builddir / "inputs").read_text() == (
         f"{unique_tmp_path / 'a'}\n{unique_tmp_path / 'b'}"
     )
+
+
+def test_build_rspfile_variable(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule(
+                "cat $rspfile > $out", rspfile="$out.$suffix", rspfile_content="hi"
+            ).build("out", variables={"suffix": "rsp"})
+        """)
+    )
+
+    build(builddir, bobfile)
+
+    assert (builddir / "out").read_text() == "hi"

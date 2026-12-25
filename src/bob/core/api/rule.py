@@ -276,6 +276,7 @@ class Rule(Generic[OutputType]):
         compile_command_template = (
             Template(compile_command) if compile_command is not None else None
         )
+        rspfile_template = Template(rspfile) if rspfile is not None else None
         rspfile_content_template = (
             Template(rspfile_content) if rspfile_content is not None else None
         )
@@ -286,6 +287,7 @@ class Rule(Generic[OutputType]):
             ("depfile", depfile_template),
             ("description", description_template),
             ("compile command", compile_command_template),
+            ("rspfile", rspfile_template),
             ("rspfile content", rspfile_content_template),
         ):
             if template is None:
