@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [0.1.24] - 2026-12-25
+
+https://github.com/bob-hq/bob/compare/v0.1.23...v0.1.24
+
 ## Changed
 
 - `bob build` uses the running jobserver (e.g. of `make -j`) instead of starting another, unless `--ignore-existing-jobserver` is given.
