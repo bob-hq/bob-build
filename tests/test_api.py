@@ -96,3 +96,9 @@ def test_rule_unknown_substitution(context: Context) -> None:
     rule: Rule[FileTarget] = Rule("echo $flags > $out")
     with pytest.raises(ValueError, match=r"`\$HOME` is not available in '\$HOME'"):
         rule.build("out", variables={"flags": "$HOME"})
+
+
+def test_rule_variable_names_like_ninja(context: Context) -> None:
+    rule: Rule[FileTarget] = Rule("echo hi > $out-tmp")
+    with pytest.raises(ValueError, match='Variable "out-tmp" is uninitialized'):
+        rule.build("out")

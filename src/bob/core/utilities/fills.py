@@ -2,6 +2,9 @@ from string import Template as StringTemplate
 
 
 class Template(StringTemplate):
+    idpattern = r"(?a:[-_a-z0-9]+)"
+    braceidpattern = r"(?a:[-_.a-z0-9]+)"
+
     def get_identifiers(self) -> list[str]:
         # Extract all valid named or braced matches from the pattern
         ids: list[str] = []
