@@ -31,6 +31,9 @@ dev = [
     "ty>=0.0.51",
     "types-pywin32>=312.0.0.20261006",
 ]
+docs = [
+    "zensical>=0.0.67",
+]
 
 [build-system]
 requires = ["uv_build>=0.8.0,<0.14.0"]
@@ -75,6 +78,9 @@ exclude = ["src/bob/core/external/**"]
 
 [tool.ty.rules]
 all = "error"
+
+[tool.uv]
+default-groups = ["dev", "docs"]
 
 [tool.uv.build-backend]
 module-name = "bob"

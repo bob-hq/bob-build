@@ -1,0 +1,42 @@
+[project]
+site_name = "Bob"
+site_description = "The ergonomic Ninja-based build system."
+site_url = "https://bob-build.readthedocs.io/"
+repo_url = "https://github.com/bob-hq/bob-build"
+nav = [
+  { "Home" = "index.md" },
+  { "Usage" = [
+    "usage/installation.md",
+    "usage/tour.md",
+  ] },
+  { "Reference" = [
+    "reference/bobfiles.md",
+    "reference/rules.md",
+    "reference/variables.md",
+    "reference/directories.md",
+    "reference/configs.md",
+    "reference/subprojects.md",
+    "reference/scopes.md",
+    "reference/plugins.md",
+    "reference/cli.md",
+    "reference/jobserver.md",
+  ] },
+  { "Changelog" = "changelog.md" },
+]
+
+[project.theme]
+logo = "assets/logo.png"
+favicon = "assets/logo.png"
+features = ["navigation.tabs"]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Light mode"
