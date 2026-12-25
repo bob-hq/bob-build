@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `bob build` uses the running jobserver (e.g. of `make -j`) instead of starting another, unless `--ignore-existing-jobserver` is given.
 - `bob build -j` fails while a jobserver is running, unless `--ignore-existing-jobserver` is given.
-- `--no-jobserver` is deprecated in favor of `--dont-provide-jobserver`.
+- `--no-jobserver` is deprecated in favor of `--no-provided-jobserver`.
 
 
 ## [0.1.23] - 2026-12-21

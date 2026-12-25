@@ -183,7 +183,7 @@ def configure(
     show_default="running jobserver or CPU count",
 )
 @option(
-    "--dont-provide-jobserver",
+    "--no-provided-jobserver",
     # TODO: remove in 0.2
     "--no-jobserver",
     is_flag=True,
@@ -219,7 +219,7 @@ def build(
     use_current_configs: bool,
     targets: Collection[str],
     jobs: int | None,
-    dont_provide_jobserver: bool,
+    no_provided_jobserver: bool,
     ignore_existing_jobserver: bool,
     no_pretty: bool,
     allow_build_outside_builddir: bool,
@@ -238,7 +238,7 @@ def build(
         use_current_configs=use_current_configs,
         targets=targets,
         jobs=jobs,
-        dont_provide_jobserver=dont_provide_jobserver,
+        no_provided_jobserver=no_provided_jobserver,
         ignore_existing_jobserver=ignore_existing_jobserver,
         no_pretty=no_pretty,
         allow_build_outside_builddir=allow_build_outside_builddir,

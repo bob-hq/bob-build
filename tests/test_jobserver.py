@@ -55,7 +55,7 @@ def provided_jobserver(builddir: Path, running_makeflags: str) -> bool:
 @pytest.mark.parametrize(
     (
         "jobs",
-        "dont_provide_jobserver",
+        "no_provided_jobserver",
         "ignore_existing_jobserver",
         "provides_jobserver",
     ),
@@ -75,7 +75,7 @@ def test_build_provides_jobserver(
     builddir: Path,
     running_makeflags: str,
     jobs: int | None,
-    dont_provide_jobserver: bool,
+    no_provided_jobserver: bool,
     ignore_existing_jobserver: bool,
     provides_jobserver: bool,
 ) -> None:
@@ -83,24 +83,24 @@ def test_build_provides_jobserver(
         builddir,
         bobfile,
         jobs=jobs,
-        dont_provide_jobserver=dont_provide_jobserver,
+        no_provided_jobserver=no_provided_jobserver,
         ignore_existing_jobserver=ignore_existing_jobserver,
     )
 
     assert provided_jobserver(builddir, running_makeflags) == provides_jobserver
 
 
-@pytest.mark.parametrize("dont_provide_jobserver", [False, True])
+@pytest.mark.parametrize("no_provided_jobserver", [False, True])
 @pytest.mark.usefixtures("running_makeflags")
 def test_build_jobs_with_running_jobserver_fails(
-    bobfile: Path, builddir: Path, dont_provide_jobserver: bool
+    bobfile: Path, builddir: Path, no_provided_jobserver: bool
 ) -> None:
     with pytest.raises(ValueError, match="jobserver is already running"):
         build(
             builddir,
             bobfile,
             jobs=RUNNING_JOBS,
-            dont_provide_jobserver=dont_provide_jobserver,
+            no_provided_jobserver=no_provided_jobserver,
         )
 
 

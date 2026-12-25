@@ -52,7 +52,7 @@ def build(
     use_current_configs: bool = False,
     targets: Collection[str] = (),
     jobs: int | None = None,
-    dont_provide_jobserver: bool = False,
+    no_provided_jobserver: bool = False,
     ignore_existing_jobserver: bool = False,
     no_pretty: bool = False,
     allow_build_outside_builddir: bool = False,
@@ -74,7 +74,7 @@ def build(
 
     if use_running_jobserver:
         pass
-    elif dont_provide_jobserver or jobs == 0:
+    elif no_provided_jobserver or jobs == 0:
         extra_ninja_arguments = [f"-j{jobs}", *(extra_ninja_arguments or [])]
     else:
         context = provide_jobserver(jobs)
