@@ -292,7 +292,7 @@ class Rule(Generic[OutputType]):
                 continue
 
             if not template.is_valid():
-                raise ValueError(f"Invalid {template_name}: {template}")
+                raise ValueError(f"Invalid {template_name}: {template.template!r}")
 
             variable_names.update(template.get_identifiers())
 

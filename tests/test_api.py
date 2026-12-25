@@ -84,3 +84,8 @@ def test_scoped_value_add_list(context: Context) -> None:
         assert value.get() == ["a", "b"]
 
     assert value.get() == ["a"]
+
+
+def test_rule_invalid_dollar(context: Context) -> None:
+    with pytest.raises(ValueError, match=r"Invalid command: 'echo \$ > \$out'"):
+        Rule("echo $ > $out")
