@@ -115,14 +115,12 @@ class ScopedRule(ScopedValue[Rule[OutputType]], Generic[OutputType]):
     ) -> OutputType | tuple[list[FileTarget], list[FileTarget]]:
         assert self.value is not None
 
-        variables = {
-            **{
-                key: value
-                for key, value in self.variables.items()
-                if key in self.value.variable_names
-            },
-            **(variables or {}),
+        build_variables = {
+            key: value
+            for key, value in self.variables.items()
+            if key in self.value.variable_names
         }
+        build_variables.update(variables or {})
 
         return self.value.build(
             *outputs,
@@ -132,7 +130,7 @@ class ScopedRule(ScopedValue[Rule[OutputType]], Generic[OutputType]):
             implicit_outputs=implicit_outputs,
             pool=pool,
             dyndep=dyndep,
-            variables=variables,
+            variables=build_variables,
             return_all_outputs=return_all_outputs,
         )
 

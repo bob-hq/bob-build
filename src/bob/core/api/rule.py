@@ -264,9 +264,6 @@ class Rule(Generic[OutputType]):
             name = "".join(c for c in description.lower() if c.isalnum()) + "-" + name
             description += " $out"
 
-        if variables is None:
-            variables = {}
-
         assert (rspfile is None) == (rspfile_content is None), (
             "When using response files, you must specify both `rspfile` and `rspfile_content`"
         )
@@ -313,7 +310,7 @@ class Rule(Generic[OutputType]):
         self.implicit_outputs = ScopedValue(list(implicit_outputs or []))
         self.has_rspfile = rspfile is not None
 
-        for key, value in variables.items():
+        for key, value in (variables or {}).items():
             self[key].set(value)
 
         assert context.writer is not None
@@ -398,9 +395,6 @@ class Rule(Generic[OutputType]):
             implicit_outputs=implicit_outputs,
         )
 
-        if variables is None:
-            variables = {}
-
         if self.single_output and len(outputs) != 1:
             raise ValueError("Expected a single output!")
 
@@ -413,7 +407,9 @@ class Rule(Generic[OutputType]):
             else NINJA_PROVIDED_VARIABLES
         )
 
-        with ScopeStack([self[key].set(value) for key, value in variables.items()]):
+        with ScopeStack(
+            [self[key].set(value) for key, value in (variables or {}).items()]
+        ):
             for variable in self.variable_names:
                 if (
                     variable not in provided_variables
@@ -491,7 +487,7 @@ class Rule(Generic[OutputType]):
 
             if self.always:
                 assert context.always is not None
-                implicit = [*(implicit or []), context.always]
+                implicit = [*(implicit or ()), context.always]
 
             resolved_inputs = (
                 RuleInput.resolve(

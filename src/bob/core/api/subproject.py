@@ -44,9 +44,6 @@ def subbob(
     unique_builddir: bool = True,
     **imports: Any,
 ) -> dict[str, Any]:
-    if configs is None:
-        configs = {}
-
     context = Context.current()
 
     bobfile = _get_bobfile(context, path)
@@ -60,7 +57,7 @@ def subbob(
         "current_src_subdir": bobfile.parent,
         "imports": imports,
         "exports": {},
-        "configs": dict(configs),
+        "configs": dict(configs or {}),
     }
 
     if unique_builddir:

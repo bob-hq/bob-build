@@ -73,6 +73,9 @@ extend-select = ["I"]
 [tool.ty.src]
 exclude = ["src/bob/core/external/**"]
 
+[tool.ty.rules]
+all = "error"
+
 [tool.uv.build-backend]
 module-name = "bob"
 namespace = true
