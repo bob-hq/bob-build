@@ -41,12 +41,8 @@ def console() -> AbstractContextManager[None]:
     return Context.current().console()
 
 
-# TODO: remove _version in 0.2
-def bob_required_package_version(
-    package: str, version: str, _actual: str | None = None
-) -> None:
-    if _actual is None:
-        _actual = importlib_version(package)
+def bob_required_package_version(package: str, version: str) -> None:
+    actual = importlib_version(package)
 
     if "." not in version:
         raise ValueError(
@@ -54,7 +50,7 @@ def bob_required_package_version(
         )
 
     required_major, required_minor, *required_rest = map(int, version.split("."))
-    actual_major, actual_minor, actual_patch = map(int, _actual.split("."))
+    actual_major, actual_minor, actual_patch = map(int, actual.split("."))
 
     if required_major == 0:
         assert len(required_rest) == 1, (
@@ -73,11 +69,8 @@ def bob_required_package_version(
             and (actual_minor != required_minor or actual_patch < required_rest[0])
         )
     ):
-        raise ValueError(
-            f"Invalid {package} version: need {version} but have {_actual}"
-        )
+        raise ValueError(f"Invalid {package} version: need {version} but have {actual}")
 
 
-# TODO: remove bob_version in 0.2
-def bob_required_version(version: str, bob_version: str | None = None) -> None:
-    bob_required_package_version("bob-build", version, bob_version)
+def bob_required_version(version: str) -> None:
+    bob_required_package_version("bob-build", version)

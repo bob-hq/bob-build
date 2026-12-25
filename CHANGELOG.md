@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## Removed
+
+- `--no-jobserver`, use `--no-provided-jobserver`.
+- `ScopeList`, use `ScopeStack`.
+- The `_actual` parameter of `bob_required_package_version` and the `bob_version` parameter of `bob_required_version`.
+
 
 ## [0.1.24] - 2026-12-25
 

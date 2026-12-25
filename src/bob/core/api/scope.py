@@ -71,10 +71,6 @@ class ScopeStack(Scope):
         return ScopeStack(self.scopes + [other])
 
 
-# TODO: remove in 0.2
-ScopeList = ScopeStack
-
-
 class DictionaryScope(Scope):
     def __init__(self, variables: dict[str, Any], changes: dict[str, Any]) -> None:
         super().__init__()
