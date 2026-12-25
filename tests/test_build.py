@@ -397,3 +397,27 @@ def test_build_reconfigures_after_unclosed_build_in(
     build(builddir, bobfile)
 
     assert (builddir / "out" / "message").read_text() == "two\n"
+
+
+def test_build_keeps_rule_variables_after_subbob(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            subbob("sub")["echo"].build("message")
+        """)
+    )
+    (unique_tmp_path / "sub").mkdir()
+    (unique_tmp_path / "sub" / "Bobfile").write_text(
+        dedent("""
+            from bob.prelude import *
+
+            export(echo=Rule("echo $message > $out", variables={"message": "hi"}))
+        """)
+    )
+
+    build(builddir, bobfile)
+
+    assert (builddir / "message").read_text() == "hi\n"

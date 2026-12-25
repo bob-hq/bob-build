@@ -311,7 +311,8 @@ class Rule(Generic[OutputType]):
         self.has_rspfile = rspfile is not None
 
         for key, value in (variables or {}).items():
-            self[key].set(value)
+            variable = self[key]
+            self.variables[variable.name] = value
 
         assert context.writer is not None
         assert context.compdb_writer is not None
