@@ -478,3 +478,15 @@ def test_build_clean_with_current_configs(bobfile: Path, builddir: Path) -> None
     build(builddir, bobfile, do_clean=True, use_current_configs=True)
 
     assert (builddir / "message").read_text() == "hi\n"
+
+
+def test_compdb_in_current_directory(bobfile: Path) -> None:
+    bobfile.write_text("")
+
+    compdb(Path("."), bobfile, dont_symlink=False)
+
+    assert [
+        entry
+        for entry in json.loads(Path("compile_commands.json").read_text())
+        if entry["command"]
+    ] == []

@@ -80,6 +80,6 @@ def write_compdb(
 
     new_compdb_path.replace(build_compdb_path)
 
-    if not dont_symlink:
+    if not dont_symlink and build_compdb_path != COMPDB_PATH:
         COMPDB_PATH.unlink(missing_ok=True)
         COMPDB_PATH.symlink_to(build_compdb_path)
