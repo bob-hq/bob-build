@@ -21,4 +21,4 @@ for i in range(2):
         f"subbob-{i}-built",
         inputs=[sb["built"]],
     )
-    sb["r"].build("should-have-fun-more")
+    sb["r"].build(f"should-have-fun-more-{i}")

@@ -1,6 +1,7 @@
 import os
 import runpy
 import shlex
+import subprocess
 import sys
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
@@ -8,6 +9,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, ClassVar
 
+from ninja import BIN_DIR as NINJA_BIN_DIR
 from typing_extensions import Self
 
 from bob.core.constants import (
@@ -166,12 +168,32 @@ class Context:
         self.compdb_writer.close()
         self.compdb_writer = None
 
-        if exc is not None:
+        ninja_error = None if exc is not None else self._ninja_error()
+        if exc is not None or ninja_error is not None:
             get_build_ninja_path(self.builddir).unlink()
             get_compdb_ninja_path(self.builddir).unlink()
 
         assert Context._current is self
         Context._current = None
+
+        if ninja_error is not None:
+            raise ValueError(f"Configuring wrote an invalid Ninja file: {ninja_error}")
+
+    def _ninja_error(self) -> str | None:
+        for path in (
+            get_build_ninja_path(self.builddir),
+            get_compdb_ninja_path(self.builddir),
+        ):
+            result = subprocess.run(
+                [Path(NINJA_BIN_DIR) / "ninja", "-f", path, "-t", "targets"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if result.returncode != 0:
+                return result.stderr.strip()
+
+        return None
 
     @staticmethod
     def current() -> "Context":
