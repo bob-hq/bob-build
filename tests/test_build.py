@@ -5,6 +5,7 @@ from textwrap import dedent
 import pytest
 
 from bob.core.commands.build import build
+from bob.core.commands.clean import clean
 from bob.core.commands.compdb import compdb
 from bob.core.constants import get_build_ninja_path
 from tests.utilities import (
@@ -540,3 +541,25 @@ def test_build_depfile_variable(bobfile: Path, builddir: Path) -> None:
     build(builddir, bobfile)
 
     assert (builddir / "out").exists()
+
+
+def test_clean_refuses_builddir_containing_current_directory(bobfile: Path) -> None:
+    bobfile.write_text("")
+    build(Path("."), bobfile)
+
+    with pytest.raises(ValueError, match="Refusing to delete"):
+        clean(Path("."))
+
+    assert bobfile.exists()
+
+
+def test_clean_refuses_builddir_containing_bobfile(unique_tmp_path: Path) -> None:
+    bobfile = unique_tmp_path / "project" / "Bobfile"
+    bobfile.parent.mkdir()
+    bobfile.write_text("")
+    build(bobfile.parent, bobfile)
+
+    with pytest.raises(ValueError, match="Refusing to delete"):
+        clean(bobfile.parent)
+
+    assert bobfile.exists()
