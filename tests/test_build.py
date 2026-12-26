@@ -299,10 +299,7 @@ def test_build_shows_failing_shell(
     with pytest.raises(SystemExit):
         build(builddir, bobfile)
 
-    assert (
-        capsys.readouterr().out.splitlines()[0]
-        == "\x1b[31mFAILED: [code=1] \x1b[0mbuild/bob/bob-shell-output-1 "
-    )
+    assert "exited with return code" in capsys.readouterr().out
 
 
 def test_build_target_starting_with_dash(bobfile: Path) -> None:
@@ -645,3 +642,45 @@ def test_build_resolves_rule_paths_like_build_paths(
     build(builddir, bobfile)
 
     assert (builddir / "bob" / "subbob-1-sub" / "out.extra").exists()
+
+
+def test_build_with_caught_shell_failure(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            try:
+                shell("test -f flag")
+                state = "present"
+            except ValueError:
+                state = "missing"
+            Rule("echo $state > $out").build("state", variables={"state": state})
+        """)
+    )
+
+    build(builddir, bobfile)
+    build(builddir, bobfile)
+
+    assert (builddir / "state").read_text() == "missing\n"
+
+    (unique_tmp_path / "flag").touch()
+    build(builddir, bobfile)
+
+    assert (builddir / "state").read_text() == "present\n"
+
+
+def test_build_shell_command_with_comment(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            assert shell("echo hi # comment") == "hi\\n"
+        """)
+    )
+
+    build(builddir, bobfile)
+
+    with assert_modification_time_does_not_change(get_build_ninja_path(builddir)):
+        build(builddir, bobfile)
