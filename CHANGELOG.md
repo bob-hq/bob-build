@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [0.1.25] - 2026-12-26
+
+https://github.com/bob-hq/bob/compare/v0.1.24...v0.1.25
+
+## Added
+
+- `pool(name, depth)` declares a Ninja pool.
+
+## Changed
+
+- A missing required `config` or `use` raises a `ValueError` naming it rather than a `KeyError`.
+- Configuring fails with Ninja's error when the generated file is invalid (e.g. two rules build the same output).
+
+## Fixed
+
+- Bobfiles can catch the error of a failing `shell` command.
+- `Variable.add` with several rules adds to each rule's own value.
+- Rules exported from a `subbob` keep their variables.
+- `$in_newline`, `$depfile` and variables in `rspfile` work.
+- `bob build -f` with another Bobfile reconfigures.
+- `bob compdb` reconfigures when needed, and `compile_commands.json` is only replaced when it changes.
+
+
 ## [0.1.24] - 2026-12-25
 
 https://github.com/bob-hq/bob/compare/v0.1.23...v0.1.24
