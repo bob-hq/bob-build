@@ -105,3 +105,9 @@ def test_variable_add_to_several_rules(context: Context) -> None:
     with Variable("flags", first, second).add(["v"]):
         assert first["flags"].get() == ["a", "v"]
         assert second["flags"].get() == ["b", "v"]
+
+
+def test_rule_without_outputs(context: Context) -> None:
+    rule: Rule[list[FileTarget]] = Rule("true", single_output=False)
+    with pytest.raises(ValueError, match="Expected at least one output!"):
+        rule.build()

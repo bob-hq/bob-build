@@ -402,6 +402,9 @@ class Rule(Generic[OutputType]):
         if self.single_output and len(outputs) != 1:
             raise ValueError("Expected a single output!")
 
+        if len(outputs) == 0:
+            raise ValueError("Expected at least one output!")
+
         if self.single_input and (inputs is None or len(inputs) != 1):
             raise ValueError("Expected a single input!")
 
