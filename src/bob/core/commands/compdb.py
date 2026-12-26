@@ -78,7 +78,13 @@ def write_compdb(
         new_compdb_path.unlink()
         sys.exit(returncode)
 
-    new_compdb_path.replace(build_compdb_path)
+    if (
+        build_compdb_path.exists()
+        and build_compdb_path.read_bytes() == new_compdb_path.read_bytes()
+    ):
+        new_compdb_path.unlink()
+    else:
+        new_compdb_path.replace(build_compdb_path)
 
     if not dont_symlink and build_compdb_path != COMPDB_PATH:
         COMPDB_PATH.unlink(missing_ok=True)
