@@ -7,6 +7,7 @@ import pytest
 from bob.core.api.path import glob
 from bob.core.api.rule import FileTarget, Rule
 from bob.core.api.scoped_value import ScopedValue
+from bob.core.api.variable import Variable
 from bob.core.context import Context
 
 
@@ -89,3 +90,12 @@ def test_scoped_value_add_list(context: Context) -> None:
 def test_rule_invalid_dollar(context: Context) -> None:
     with pytest.raises(ValueError, match=r"Invalid command: 'echo \$ > \$out'"):
         Rule("echo $ > $out")
+
+
+def test_variable_add_to_several_rules(context: Context) -> None:
+    first: Rule[FileTarget] = Rule("echo $flags > $out", variables={"flags": ["a"]})
+    second: Rule[FileTarget] = Rule("echo $flags > $out", variables={"flags": ["b"]})
+
+    with Variable("flags", first, second).add(["v"]):
+        assert first["flags"].get() == ["a", "v"]
+        assert second["flags"].get() == ["b", "v"]

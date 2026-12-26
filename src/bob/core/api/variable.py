@@ -44,7 +44,11 @@ class Variable:
         )
 
     def add(self, value: Any) -> Scope:
-        value = self.get() + value
         return ScopeStack(
-            [DictionaryScope(rule.variables, {self.name: value}) for rule in self.rules]
+            [
+                DictionaryScope(
+                    rule.variables, {self.name: rule.variables[self.name] + value}
+                )
+                for rule in self.rules
+            ]
         )
