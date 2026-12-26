@@ -53,4 +53,8 @@ class TrackedWriter(Writer):
 
     @staticmethod
     def _normalize(paths: str | list[str] | None) -> list[str]:
+        for path in as_list(paths):
+            if "|" in path:
+                raise ValueError(f"Ninja can't express the path {path!r}")
+
         return list(dict.fromkeys(os.path.normpath(path) for path in as_list(paths)))

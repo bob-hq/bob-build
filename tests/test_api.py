@@ -111,3 +111,11 @@ def test_rule_without_outputs(context: Context) -> None:
     rule: Rule[list[FileTarget]] = Rule("true", single_output=False)
     with pytest.raises(ValueError, match="Expected at least one output!"):
         rule.build()
+
+
+def test_rule_rejects_pipe_in_path(context: Context) -> None:
+    rule: Rule[FileTarget] = Rule("cp $in $out")
+    with pytest.raises(ValueError, match=r"Ninja can't express the path 'build/a\|b'"):
+        rule.build("a|b", inputs=["in"])
+    with pytest.raises(ValueError, match=r"Ninja can't express the path 'c\|d'"):
+        rule.build("out", inputs=["c|d"])
