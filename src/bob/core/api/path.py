@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from typing import Literal, overload
 
-from bob.core.api.rule import RuleInput
+from bob.core.api.rule import FileTarget, RuleInput
 from bob.core.api.scope import AttributeScope, Scope
 from bob.core.context import Context
 
@@ -42,15 +42,18 @@ def read(path: RuleInput.Type, text: Literal[True]) -> str: ...
 
 
 def read(path: RuleInput.Type, text: bool = False) -> str | bytes:
-    path = RuleInput.resolve(path, path_only=True)
+    resolved_path = RuleInput.resolve(path, path_only=True)
 
     context = Context.current()
-    context.configure_phony_implicit_dependencies.add(path)
+    if isinstance(path, FileTarget):
+        context.configure_implicit_dependencies.add(path)
+    else:
+        context.configure_phony_implicit_dependencies.add(resolved_path)
 
     if text:
-        return path.read_text()
+        return resolved_path.read_text()
 
-    return path.read_bytes()
+    return resolved_path.read_bytes()
 
 
 def glob(pattern: str, path: str | Path | None = None) -> list[Path]:

@@ -584,3 +584,23 @@ def test_build_glob_ignores_builddir(
         build(builddir, bobfile)
 
     assert not (builddir / "build").exists()
+
+
+def test_build_reads_built_file(bobfile: Path, builddir: Path) -> None:
+    contents = dedent("""
+        from bob.prelude import *
+
+        generated = Rule("echo hi > $out").build("generated")
+        if generated.path.exists():
+            Rule("echo $message > $out").build(
+                "message", variables={"message": read(generated, text=True).strip()}
+            )
+    """)
+    bobfile.write_text(contents)
+
+    build(builddir, bobfile)
+
+    bobfile.write_text(contents + "\n")
+    build(builddir, bobfile)
+
+    assert (builddir / "message").read_text() == "hi\n"
