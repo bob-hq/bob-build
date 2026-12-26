@@ -64,12 +64,19 @@ def glob(pattern: str, path: str | Path | None = None) -> list[Path]:
 
     assert path.is_dir(), "The path to glob must be a directory!"
 
-    context.configure_phony_implicit_dependencies.add(path)
+    builddir = context.builddir.resolve()
+    sources = {path} | {
+        p
+        for p in path.rglob("*")
+        if path.resolve().is_relative_to(builddir)
+        or not p.resolve().is_relative_to(builddir)
+    }
+
     context.configure_phony_implicit_dependencies.update(
-        p for p in path.rglob("*") if p.is_dir()
+        p for p in sources if p.is_dir()
     )
 
     return sorted(
-        [Path(p.relative_to(src)) for p in path.glob(pattern)],
+        [Path(p.relative_to(src)) for p in path.glob(pattern) if p in sources],
         key=lambda p: str(p),
     )

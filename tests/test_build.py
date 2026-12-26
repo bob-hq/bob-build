@@ -335,3 +335,24 @@ def test_build_deduplicates_normalized_dependencies(
     (unique_tmp_path / "b").mkdir()
 
     build(builddir, bobfile)
+
+
+def test_build_glob_ignores_builddir(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            for source in glob("**/*.c"):
+                Rule("cp $in $out").build(source, inputs=[source])
+        """)
+    )
+    (unique_tmp_path / "a.c").write_text("int a;\n")
+
+    build(builddir, bobfile)
+
+    with assert_modification_time_does_not_change(get_build_ninja_path(builddir)):
+        build(builddir, bobfile)
+
+    assert not (builddir / "build").exists()

@@ -20,4 +20,4 @@ settings = json.loads(read("settings.json", text=True))
 sources = glob("**/*.c", "src")
 ```
 
-`read` returns bytes, unless `text=True`. `glob` matches a pattern in a directory, by default the source directory, and returns sorted paths relative to the source directory.
+`read` returns bytes, unless `text=True`. `glob` matches a pattern in a directory, by default the source directory, and returns sorted paths relative to the source directory, leaving out the build directory.
