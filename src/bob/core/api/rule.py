@@ -443,15 +443,12 @@ class Rule(Generic[OutputType]):
                 context.builddir / context.current_build_subdir / implicit_output
                 for implicit_output in (implicit_outputs or [])
             ] + [
-                Path(Template(p).safe_substitute(substitution_variables))
-                if isinstance(p, str)
-                else context.builddir / context.current_build_subdir / p
-                for p in RuleInput.resolve(
-                    *self.implicit_outputs.get(required=True),
-                    convert_strings_to_paths=False,
-                    single=False,
-                    srcdir_relative_paths=False,
+                Rule._resolve_implicit_output(
+                    p,
+                    substitution_variables,
+                    context.builddir / context.current_build_subdir,
                 )
+                for p in self.implicit_outputs.get(required=True)
             ]
 
             if not context.allow_build_outside_builddir:
@@ -509,14 +506,8 @@ class Rule(Generic[OutputType]):
                 convert_to_string=True,
                 single=False,
             ) + [
-                Template(p).safe_substitute(substitution_variables)
-                if isinstance(p, str)
-                else str(p)
-                for p in RuleInput.resolve(
-                    *self.implicit.get(required=True),
-                    single=False,
-                    convert_strings_to_paths=False,
-                )
+                Rule._resolve_dependency(p, substitution_variables)
+                for p in self.implicit.get(required=True)
             ]
             resolved_order_only = RuleInput.resolve(
                 *(order_only or []),
@@ -524,14 +515,8 @@ class Rule(Generic[OutputType]):
                 convert_to_string=True,
                 single=False,
             ) + [
-                Template(p).safe_substitute(substitution_variables)
-                if isinstance(p, str)
-                else str(p)
-                for p in RuleInput.resolve(
-                    *self.order_only.get(required=True),
-                    single=False,
-                    convert_strings_to_paths=False,
-                )
+                Rule._resolve_dependency(p, substitution_variables)
+                for p in self.order_only.get(required=True)
             ]
             str_resolved_outputs = [str(output) for output in resolved_outputs]
             str_resolved_implicit_outputs = [
@@ -586,6 +571,41 @@ class Rule(Generic[OutputType]):
                 return cast(
                     OutputType, [FileTarget(output) for output in resolved_outputs]
                 )
+
+    @staticmethod
+    def _resolve_dependency(
+        value: RuleInput.Type, substitutions: Mapping[str, str]
+    ) -> str:
+        expanded = (
+            Rule._expand_template(value, substitutions)
+            if isinstance(value, str)
+            else value
+        )
+        return RuleInput.resolve(
+            expanded, convert_strings_to_paths=False, convert_to_string=True
+        )
+
+    @staticmethod
+    def _resolve_implicit_output(
+        value: str | Path, substitutions: Mapping[str, str], directory: Path
+    ) -> Path:
+        expanded = (
+            Rule._expand_template(value, substitutions)
+            if isinstance(value, str)
+            else value
+        )
+        if isinstance(expanded, str):
+            return Path(expanded)
+
+        return directory / expanded
+
+    @staticmethod
+    def _expand_template(value: str, substitutions: Mapping[str, str]) -> str | Path:
+        expanded = Template(value).safe_substitute(substitutions)
+        if Template(value).get_identifiers():
+            return expanded
+
+        return Path(expanded)
 
 
 def phony(name: str, inputs: Sequence[RuleInput.Type] | None = None) -> PhonyTarget:

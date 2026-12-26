@@ -614,3 +614,34 @@ def test_compdb_keeps_existing_file(bobfile: Path, builddir: Path) -> None:
         compdb(builddir, bobfile, dont_symlink=False)
 
     assert not Path("compile_commands.json").is_symlink()
+
+
+def test_build_resolves_rule_paths_like_build_paths(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            subbob("sub")
+        """)
+    )
+    (unique_tmp_path / "sub").mkdir()
+    (unique_tmp_path / "sub" / "Bobfile").write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule(
+                "cat $in > $out && touch $out.extra",
+                implicit=["implicit.txt", "dollar$$sign.txt"],
+                order_only=["order-only.txt"],
+                implicit_outputs=["out.extra"],
+            ).build("out", inputs=["in.txt"])
+        """)
+    )
+    for name in ("in.txt", "implicit.txt", "dollar$sign.txt", "order-only.txt"):
+        (unique_tmp_path / "sub" / name).touch()
+
+    build(builddir, bobfile)
+
+    assert (builddir / "bob" / "subbob-1-sub" / "out.extra").exists()
