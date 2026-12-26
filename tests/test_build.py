@@ -684,3 +684,18 @@ def test_build_shell_command_with_comment(bobfile: Path, builddir: Path) -> None
 
     with assert_modification_time_does_not_change(get_build_ninja_path(builddir)):
         build(builddir, bobfile)
+
+
+def test_build_keeps_unchanged_compdb(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule("touch $out", compile_command="cc -c $in").build("a.o", inputs=["a.c"])
+        """)
+    )
+    Path("a.c").touch()
+    build(builddir, bobfile)
+
+    with assert_modification_time_does_not_change(builddir / "compile_commands.json"):
+        build(builddir, bobfile)
