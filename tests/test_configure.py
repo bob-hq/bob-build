@@ -132,3 +132,39 @@ def test_configure_subbob_error(
 
     with pytest.raises(RuntimeError, match="subbob exception"):
         configure(builddir, bobfile)
+
+
+def test_configure_missing_config(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            config("NAME", required=True)
+        """)
+    )
+
+    with pytest.raises(ValueError, match='Missing required config "NAME"'):
+        configure(builddir, bobfile)
+
+
+def test_configure_missing_import(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            subbob("sub")
+        """)
+    )
+    (unique_tmp_path / "sub").mkdir()
+    (unique_tmp_path / "sub" / "Bobfile").write_text(
+        dedent("""
+            from bob.prelude import *
+
+            use("thing")
+        """)
+    )
+
+    with pytest.raises(ValueError, match='Missing required import "thing"'):
+        configure(builddir, bobfile)

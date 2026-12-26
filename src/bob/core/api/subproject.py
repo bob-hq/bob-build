@@ -101,7 +101,10 @@ def use(name: str, required: bool = True, default: Any = None) -> Any:
     if context.imports is None:
         raise RuntimeError("Cannot `use` outside of a subbob!")
 
-    if name not in context.imports and not required:
-        return default
+    if name in context.imports:
+        return context.imports[name]
 
-    return context.imports[name]
+    if required:
+        raise ValueError(f'Missing required import "{name}"')
+
+    return default
