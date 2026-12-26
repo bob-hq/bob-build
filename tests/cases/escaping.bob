@@ -1,0 +1,33 @@
+from pathlib import Path
+
+from bob.prelude import *
+
+generated = Rule("touch $out").build("generated")
+group = phony("group", [generated])
+
+rule = Rule("echo $flags > $out")
+rule.build("string", inputs=["in 1"], variables={"flags": "-O2 -g $$HOME $out.d $in"})
+rule.build("path", inputs=["in 1"], variables={"flags": Path("dir/my file")})
+rule.build("file-target", inputs=["in 1"], variables={"flags": generated})
+rule.build("phony-target", inputs=["in 1"], variables={"flags": group})
+rule.build(
+    "list",
+    inputs=["in 1"],
+    variables={
+        "flags": ["-O2 -g", "$$HOME", "$out.d", "$in", Path("dir/my file"), generated, group]
+    },
+)
+
+paths_rule = Rule(
+    "echo hi > $out",
+    implicit=["$in.rule-implicit", "rule-implicit", Path("$in")],
+    order_only=["$in.rule-order-only"],
+    implicit_outputs=["$out.rule-implicit"],
+)
+paths_rule.build(
+    "paths",
+    inputs=["in 1"],
+    implicit=["$in.implicit", "implicit", "$$literal"],
+    order_only=["$in.order-only"],
+    implicit_outputs=["$out.implicit", "implicit-output", "$$literal", Path("$out")],
+)

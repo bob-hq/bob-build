@@ -14,7 +14,7 @@ from bob.core.api.rule import (
     shell,
     shell_output_rule,
 )
-from bob.core.api.scope import Scope, ScopeList, ScopeStack, plugin_scope
+from bob.core.api.scope import Scope, ScopeStack, plugin_scope
 from bob.core.api.scoped_value import ScopedRule, ScopedValue
 from bob.core.api.subproject import export, include, subbob, use
 from bob.core.api.variable import Variable
@@ -25,7 +25,6 @@ __all__ = [
     "Rule",
     "RuleInput",
     "Scope",
-    "ScopeList",
     "ScopeStack",
     "ScopedRule",
     "ScopedValue",

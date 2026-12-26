@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/bob-hq/bob"
+Repository = "https://github.com/bob-hq/bob-build"
 
 [project.scripts]
 bob = "bob.core.cli:cli"

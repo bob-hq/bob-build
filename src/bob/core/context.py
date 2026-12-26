@@ -1,6 +1,5 @@
 import os
 import runpy
-import shlex
 import sys
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
@@ -139,10 +138,10 @@ class Context:
                 ),
             ),
             variables={
-                "bobbin": f"{shlex.quote(sys.executable)} -m bob",
-                "bobfile": shlex.quote(str(self.bobfile)),
+                "bobbin": [Path(sys.executable), "-m", "bob"],
+                "bobfile": self.bobfile,
                 # Not `builddir`, which is Ninja's own top-level variable.
-                "bobbuilddir": shlex.quote(str(self.builddir)),
+                "bobbuilddir": self.builddir,
             },
         )
 

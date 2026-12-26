@@ -44,22 +44,24 @@ class RuleInput:
         value: Type,
         /,
         *,
-        srcdir_relative_paths: bool = True,
         convert_strings_to_paths: bool = True,
         path_only: Literal[False] = False,
         convert_to_string: Literal[False] = False,
         single: Literal[True] = True,
+        _relative_to: Path | None = None,
+        _substitutions: Mapping[str, str] | None = None,
     ) -> Path | str: ...
 
     @overload
     @staticmethod
     def resolve(
         *values: Type,
-        srcdir_relative_paths: bool = True,
         convert_strings_to_paths: bool = True,
         path_only: Literal[False] = False,
         convert_to_string: Literal[False] = False,
         single: Literal[False],
+        _relative_to: Path | None = None,
+        _substitutions: Mapping[str, str] | None = None,
     ) -> list[Path | str]: ...
 
     @overload
@@ -68,22 +70,24 @@ class RuleInput:
         value: Type,
         /,
         *,
-        srcdir_relative_paths: bool = True,
         convert_strings_to_paths: bool = True,
         path_only: Literal[True],
         convert_to_string: Literal[False] = False,
         single: Literal[True] = True,
+        _relative_to: Path | None = None,
+        _substitutions: Mapping[str, str] | None = None,
     ) -> Path: ...
 
     @overload
     @staticmethod
     def resolve(
         *values: Type,
-        srcdir_relative_paths: bool = True,
         convert_strings_to_paths: bool = True,
         path_only: Literal[True],
         convert_to_string: Literal[False] = False,
         single: Literal[False],
+        _relative_to: Path | None = None,
+        _substitutions: Mapping[str, str] | None = None,
     ) -> list[Path]: ...
 
     @overload
@@ -92,32 +96,35 @@ class RuleInput:
         value: Type,
         /,
         *,
-        srcdir_relative_paths: bool = True,
         convert_strings_to_paths: bool = True,
         path_only: bool = False,
         convert_to_string: Literal[True],
         single: Literal[True] = True,
+        _relative_to: Path | None = None,
+        _substitutions: Mapping[str, str] | None = None,
     ) -> str: ...
 
     @overload
     @staticmethod
     def resolve(
         *values: Type,
-        srcdir_relative_paths: bool = True,
         convert_strings_to_paths: bool = True,
         path_only: bool = False,
         convert_to_string: Literal[True],
         single: Literal[False],
+        _relative_to: Path | None = None,
+        _substitutions: Mapping[str, str] | None = None,
     ) -> list[str]: ...
 
     @staticmethod
     def resolve(
         *values: Type,
-        srcdir_relative_paths: bool = True,
         convert_strings_to_paths: bool = True,
         path_only: bool = False,
         convert_to_string: bool = False,
         single: bool = True,
+        _relative_to: Path | None = None,
+        _substitutions: Mapping[str, str] | None = None,
     ) -> Path | str | list[str] | list[Path] | list[Path | str]:
         context = Context.current()
         result: list[Path | str] = []
@@ -125,17 +132,23 @@ class RuleInput:
         if single:
             assert len(values) == 1
 
+        if _relative_to is None:
+            _relative_to = context.current_src_subdir
+
         for value in values:
-            if isinstance(value, str) and convert_strings_to_paths:
-                value = Path(value)
-
-            if isinstance(value, Path) and srcdir_relative_paths:
-                value = context.current_src_subdir / value
-
-            if isinstance(value, FileTarget):
+            if isinstance(value, str):
+                substituted = RuleInput._substitute(value, _substitutions or {})
+                if not convert_strings_to_paths:
+                    value = substituted
+                elif Template(value).get_identifiers():
+                    value = Path(substituted)
+                else:
+                    value = _relative_to / substituted
+            elif isinstance(value, Path):
+                value = _relative_to / value
+            elif isinstance(value, FileTarget):
                 value = value.path
-
-            if isinstance(value, PhonyTarget):
+            else:
                 value = value.name
 
             if path_only and not isinstance(value, Path):
@@ -175,6 +188,19 @@ class RuleInput:
             return sep.join(("built", str(value.relative_to(context.builddir))))
         else:
             return sep.join(("phony", value.name))
+
+    @staticmethod
+    def _substitute(template: str, substitutions: Mapping[str, str]) -> str:
+        try:
+            return Template(template).substitute(substitutions)
+        except KeyError as error:
+            raise ValueError(
+                f"`${error.args[0]}` is not available in {template!r}"
+            ) from error
+        except ValueError as error:
+            raise ValueError(
+                f"Invalid `$` in {template!r}, use `$$` for a literal `$`"
+            ) from error
 
 
 OutputType = TypeVar("OutputType", bound=FileTarget | list[FileTarget])
@@ -420,13 +446,11 @@ class Rule(Generic[OutputType]):
             context = Context.current()
 
             substitution_variables: dict[str, str] = {}
-            if self.single_input:
-                assert inputs is not None
+            if inputs is not None and len(inputs) == 1:
                 substitution_variables["in"] = RuleInput.resolve(
                     inputs[0], convert_to_string=True
                 )
-            if self.single_output:
-                assert outputs is not None
+            if len(outputs) == 1:
                 substitution_variables["out"] = str(
                     context.builddir / context.current_build_subdir / str(outputs[0])
                 )
@@ -435,20 +459,14 @@ class Rule(Generic[OutputType]):
                 context.builddir / context.current_build_subdir / output
                 for output in outputs
             ]
-            resolved_implicit_outputs = [
-                context.builddir / context.current_build_subdir / implicit_output
-                for implicit_output in (implicit_outputs or [])
-            ] + [
-                Path(Template(p).safe_substitute(substitution_variables))
-                if isinstance(p, str)
-                else context.builddir / context.current_build_subdir / p
-                for p in RuleInput.resolve(
-                    *self.implicit_outputs.get(required=True),
-                    convert_strings_to_paths=False,
-                    single=False,
-                    srcdir_relative_paths=False,
-                )
-            ]
+            resolved_implicit_outputs = RuleInput.resolve(
+                *(implicit_outputs or []),
+                *self.implicit_outputs.get(required=True),
+                _relative_to=context.builddir / context.current_build_subdir,
+                _substitutions=substitution_variables,
+                path_only=True,
+                single=False,
+            )
 
             if not context.allow_build_outside_builddir:
                 for output in resolved_outputs + resolved_implicit_outputs:
@@ -458,30 +476,7 @@ class Rule(Generic[OutputType]):
                         )
 
             resolved_variables: dict[str, str | list[str] | None] = {
-                key: shlex.join(
-                    ninja_escape(
-                        RuleInput.resolve(
-                            v,
-                            srcdir_relative_paths=False,
-                            convert_strings_to_paths=False,
-                            convert_to_string=True,
-                        )
-                    )
-                    for v in value
-                )
-                if not isinstance(value, RuleInput.Type)
-                else ninja_escape(value)
-                if isinstance(value, str)
-                else shlex.quote(
-                    ninja_escape(
-                        RuleInput.resolve(
-                            value,
-                            srcdir_relative_paths=False,
-                            convert_strings_to_paths=False,
-                            convert_to_string=True,
-                        )
-                    )
-                )
+                key: Rule._resolve_variable(value, substitution_variables)
                 for key, value in self.variables.items()
             }
 
@@ -501,34 +496,18 @@ class Rule(Generic[OutputType]):
             )
             resolved_implicit = RuleInput.resolve(
                 *(implicit or []),
-                convert_strings_to_paths=True,
+                *self.implicit.get(required=True),
+                _substitutions=substitution_variables,
                 convert_to_string=True,
                 single=False,
-            ) + [
-                Template(p).safe_substitute(substitution_variables)
-                if isinstance(p, str)
-                else str(p)
-                for p in RuleInput.resolve(
-                    *self.implicit.get(required=True),
-                    single=False,
-                    convert_strings_to_paths=False,
-                )
-            ]
+            )
             resolved_order_only = RuleInput.resolve(
                 *(order_only or []),
-                convert_strings_to_paths=True,
+                *self.order_only.get(required=True),
+                _substitutions=substitution_variables,
                 convert_to_string=True,
                 single=False,
-            ) + [
-                Template(p).safe_substitute(substitution_variables)
-                if isinstance(p, str)
-                else str(p)
-                for p in RuleInput.resolve(
-                    *self.order_only.get(required=True),
-                    single=False,
-                    convert_strings_to_paths=False,
-                )
-            ]
+            )
             str_resolved_outputs = [str(output) for output in resolved_outputs]
             str_resolved_implicit_outputs = [
                 str(implicit_output) for implicit_output in resolved_implicit_outputs
@@ -582,6 +561,33 @@ class Rule(Generic[OutputType]):
                 return cast(
                     OutputType, [FileTarget(output) for output in resolved_outputs]
                 )
+
+    @staticmethod
+    def _resolve_variable(
+        value: RuleInput.Multiple, substitutions: Mapping[str, str]
+    ) -> str:
+        if isinstance(value, str):
+            substitutions = {
+                key: shlex.quote(path) for key, path in substitutions.items()
+            }
+
+        elements = [value] if isinstance(value, RuleInput.Type) else value
+        arguments = [
+            ninja_escape(argument)
+            for argument in RuleInput.resolve(
+                *elements,
+                _relative_to=Path(),
+                _substitutions=substitutions,
+                convert_strings_to_paths=False,
+                convert_to_string=True,
+                single=False,
+            )
+        ]
+
+        if isinstance(value, str):
+            return arguments[0]
+
+        return shlex.join(arguments)
 
 
 def phony(name: str, inputs: Sequence[RuleInput.Type] | None = None) -> PhonyTarget:

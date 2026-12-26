@@ -25,8 +25,8 @@ with Variable("something", rule, another).set("bye"):
 with rule["something"].add(" hi"):
     assert rule["something"].get() == "hi hi"
 
-with rule["something"].set("$money"):
-    assert rule["something"].get() == "$money"
+with rule["something"].set("$$money"):
+    assert rule["something"].get() == "$$money"
     rule.build("escape")
 
 with rule["something"].set(["hi", Path("yo"), hi, p]):

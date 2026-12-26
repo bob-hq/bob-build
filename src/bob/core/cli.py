@@ -184,8 +184,6 @@ def configure(
 )
 @option(
     "--no-provided-jobserver",
-    # TODO: remove in 0.2
-    "--no-jobserver",
     is_flag=True,
     help="Don't provide a jobserver.",
 )
