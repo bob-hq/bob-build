@@ -29,11 +29,14 @@ def config(name: str, required: bool = False, default: str | None = None) -> str
 
     context.used_configs.add(name)
 
-    if name not in context.configs and not required:
-        getLogger(__name__).info(f'Unset config "{name}"')
-        return default
+    if name in context.configs:
+        return context.configs[name]
 
-    return context.configs[name]
+    if required:
+        raise ValueError(f'Missing required config "{name}"')
+
+    getLogger(__name__).info(f'Unset config "{name}"')
+    return default
 
 
 def console() -> AbstractContextManager[None]:
