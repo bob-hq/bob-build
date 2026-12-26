@@ -540,3 +540,23 @@ def test_build_depfile_variable(bobfile: Path, builddir: Path) -> None:
     build(builddir, bobfile)
 
     assert (builddir / "out").exists()
+
+
+def test_pool(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            pool("exclusive", depth=1)
+
+            rule = Rule(
+                "mkdir lock && sleep 0.2 && rmdir lock && touch $out",
+                compile_command="touch $out",
+            )
+            for name in ("a", "b", "c"):
+                rule.build(name, pool="exclusive")
+        """)
+    )
+
+    build(builddir, bobfile)
+    compdb(builddir, bobfile, dont_symlink=True)

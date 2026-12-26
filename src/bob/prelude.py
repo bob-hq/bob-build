@@ -11,6 +11,7 @@ from bob.core.api.rule import (
     Rule,
     RuleInput,
     phony,
+    pool,
     shell,
     shell_output_rule,
 )
@@ -41,6 +42,7 @@ __all__ = [
     "include",
     "phony",
     "plugin_scope",
+    "pool",
     "read",
     "rootdir",
     "shell",

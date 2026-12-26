@@ -561,7 +561,6 @@ class Rule(Generic[OutputType]):
                     order_only=resolved_order_only,
                     variables=resolved_variables,
                     implicit_outputs=str_resolved_implicit_outputs,
-                    pool=pool,
                     dyndep=dyndep,
                 )
             else:
@@ -615,6 +614,14 @@ def phony(name: str, inputs: Sequence[RuleInput.Type] | None = None) -> PhonyTar
     context.compdb_writer.build([name], rule="phony", inputs=resolved_inputs)
 
     return PhonyTarget(name)
+
+
+def pool(name: str, depth: int) -> None:
+    context = Context.current()
+
+    assert context.writer is not None
+    context.writer.pool(name, depth)
+    context.writer.newline()
 
 
 # TODO: change check to True by default in 0.2
