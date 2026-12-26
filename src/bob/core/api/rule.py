@@ -677,24 +677,28 @@ def shell(
     context.variables["shell_index"] = shell_index + 1
 
     name = BOB_BUILDDIR_SUBDIRECTORY / f"bob-shell-output-{shell_index}"
+    tracked_command = f"/bin/sh -c {shlex.quote(command)}; printf '\\n%s\\n' $?"
 
-    generated = shell_output_rule(ninja_escape(command), pool=pool, check=check).build(
-        name
-    )
+    generated = shell_output_rule(ninja_escape(tracked_command), pool=pool).build(name)
 
     context.configure_implicit_dependencies.add(generated)
 
     with console():
         p = subprocess.run(
-            command, shell=True, check=False, stdout=subprocess.PIPE, close_fds=False
+            tracked_command,
+            shell=True,
+            check=False,
+            stdout=subprocess.PIPE,
+            close_fds=False,
         )
-    if check and p.returncode != 0:
-        raise ValueError(f'"{command}" exited with return code {p.returncode}')
 
-    output = p.stdout
     output_file = generated.path.resolve()
     output_file.parent.mkdir(parents=True, exist_ok=True)
-    output_file.write_bytes(output)
+    output_file.write_bytes(p.stdout)
+
+    output, _, returncode = p.stdout.removesuffix(b"\n").rpartition(b"\n")
+    if check and returncode != b"0":
+        raise ValueError(f'"{command}" exited with return code {returncode.decode()}')
 
     if strip:
         output = output.strip()
