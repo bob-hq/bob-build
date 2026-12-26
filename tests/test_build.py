@@ -604,3 +604,13 @@ def test_build_reads_built_file(bobfile: Path, builddir: Path) -> None:
     build(builddir, bobfile)
 
     assert (builddir / "message").read_text() == "hi\n"
+
+
+def test_compdb_keeps_existing_file(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text("")
+    Path("compile_commands.json").write_text("[]")
+
+    with pytest.raises(FileExistsError, match="compile_commands.json"):
+        compdb(builddir, bobfile, dont_symlink=False)
+
+    assert not Path("compile_commands.json").is_symlink()

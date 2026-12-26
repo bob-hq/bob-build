@@ -80,6 +80,14 @@ def write_compdb(
 
     new_compdb_path.replace(build_compdb_path)
 
-    if not dont_symlink and build_compdb_path != COMPDB_PATH:
-        COMPDB_PATH.unlink(missing_ok=True)
-        COMPDB_PATH.symlink_to(build_compdb_path)
+    if dont_symlink or build_compdb_path == COMPDB_PATH:
+        return
+
+    if COMPDB_PATH.exists() and not COMPDB_PATH.is_symlink():
+        raise FileExistsError(
+            f"Not replacing {COMPDB_PATH} with a symlink to {build_compdb_path}"
+            " since it isn't one"
+        )
+
+    COMPDB_PATH.unlink(missing_ok=True)
+    COMPDB_PATH.symlink_to(build_compdb_path)
