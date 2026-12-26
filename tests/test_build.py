@@ -614,3 +614,28 @@ def test_build_keeps_unchanged_compdb(bobfile: Path, builddir: Path) -> None:
 
     with assert_modification_time_does_not_change(builddir / "compile_commands.json"):
         build(builddir, bobfile)
+
+
+def test_build_recovers_from_invalid_ninja_file(bobfile: Path, builddir: Path) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule("echo one > $out").build("same")
+            Rule("echo two > $out").build("same")
+        """)
+    )
+
+    with pytest.raises(ValueError, match="multiple rules generate build/same"):
+        build(builddir, bobfile)
+
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule("echo one > $out").build("same")
+        """)
+    )
+    build(builddir, bobfile)
+
+    assert (builddir / "same").read_text() == "one\n"
