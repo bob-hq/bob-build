@@ -335,3 +335,46 @@ def test_build_deduplicates_normalized_dependencies(
     (unique_tmp_path / "b").mkdir()
 
     build(builddir, bobfile)
+
+
+def test_build_another_bobfile(
+    unique_tmp_path: Path, bobfile: Path, builddir: Path
+) -> None:
+    bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule("echo one > $out").build("one")
+        """)
+    )
+    another_bobfile = unique_tmp_path / "Another"
+    another_bobfile.write_text(
+        dedent("""
+            from bob.prelude import *
+
+            Rule("echo two > $out").build("two")
+        """)
+    )
+
+    build(builddir, bobfile)
+    build(builddir, another_bobfile)
+
+    assert (builddir / "two").read_text() == "two\n"
+
+
+def test_build_allow_build_outside_builddir_after_build(
+    bobfile: Path, builddir: Path
+) -> None:
+    contents = dedent("""
+        from bob.prelude import *
+
+        Rule("echo hi > $out").build("inside")
+    """)
+    bobfile.write_text(contents)
+
+    build(builddir, bobfile)
+
+    bobfile.write_text(contents.replace('"inside"', '"../outside"'))
+    build(builddir, bobfile, allow_build_outside_builddir=True)
+
+    assert Path("outside").read_text() == "hi\n"

@@ -13,8 +13,8 @@ def get_compdb_ninja_path(builddir: Path) -> Path:
     return builddir / BOB_BUILDDIR_SUBDIRECTORY / "compdb.ninja"
 
 
-def get_configs_path(builddir: Path) -> Path:
-    return builddir / BOB_BUILDDIR_SUBDIRECTORY / "configs.json"
+def get_arguments_path(builddir: Path) -> Path:
+    return builddir / BOB_BUILDDIR_SUBDIRECTORY / "arguments.json"
 
 
 def get_used_configs_path(builddir: Path) -> Path:

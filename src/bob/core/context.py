@@ -12,9 +12,9 @@ from typing_extensions import Self
 
 from bob.core.constants import (
     BOB_BUILDDIR_SUBDIRECTORY,
+    get_arguments_path,
     get_build_ninja_path,
     get_compdb_ninja_path,
-    get_configs_path,
     get_used_configs_path,
 )
 from bob.core.external.ninja_syntax import Writer
@@ -48,7 +48,7 @@ class Context:
         self.compdb_writer: Writer | None = None
         self.configure_implicit_dependencies: set[RuleInput.Type] = set()
         self.configure_phony_implicit_dependencies: set[RuleInput.Type] = {
-            FileTarget(get_configs_path(builddir))
+            FileTarget(get_arguments_path(builddir))
         }
         self.variables: dict[str, Any] = {}
         self.imports: dict[str, Any] | None = None

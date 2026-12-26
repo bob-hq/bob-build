@@ -304,6 +304,11 @@ def clean(builddir: Path, force: bool) -> None:
     is_flag=True,
     help="Use the current configs saved from previously configuring.",
 )
+@option(
+    "--allow-build-outside-builddir",
+    is_flag=True,
+    help="Allow building targets outside of the build directory.",
+)
 @argument("targets", shell_complete=complete_targets, nargs=-1)
 def compdb(
     builddir: Path,
@@ -311,6 +316,7 @@ def compdb(
     dont_symlink: bool,
     configs: Collection[str],
     use_current_configs: bool,
+    allow_build_outside_builddir: bool,
     targets: Collection[str],
 ) -> None:
     """Create a compilation database for the project."""
@@ -324,6 +330,7 @@ def compdb(
         configs=configs,
         use_current_configs=use_current_configs,
         targets=targets,
+        allow_build_outside_builddir=allow_build_outside_builddir,
     )
 
 

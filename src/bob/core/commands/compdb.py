@@ -16,10 +16,18 @@ def compdb(
     configs: Collection[str] = (),
     use_current_configs: bool = False,
     targets: Collection[str] = (),
+    allow_build_outside_builddir: bool = False,
 ) -> None:
     build_compdb_path = builddir / COMPDB_PATH
 
-    configure(builddir, bobfile, configs, use_current_configs, lazy=True)
+    configure(
+        builddir,
+        bobfile,
+        configs,
+        use_current_configs,
+        lazy=True,
+        allow_build_outside_builddir=allow_build_outside_builddir,
+    )
 
     ninja_args = (
         ["-t", "compdb"]

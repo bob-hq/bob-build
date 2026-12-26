@@ -102,4 +102,5 @@ def build(
                     dont_symlink=not symlink_compdb,
                     use_current_configs=True,
                     targets=targets,
+                    allow_build_outside_builddir=allow_build_outside_builddir,
                 )
